@@ -78,6 +78,7 @@ class PcGameActivity : NativeActivity() {
             it.onPcPulse = { names, ms -> toNative { nativePulseButtons(names, ms) } }
             it.onPcPerfStats = { out -> try { nativePerfStats(out) } catch (_: UnsatisfiedLinkError) { false } }
             it.onPcUiMode = { try { nativeUiMode() } catch (_: UnsatisfiedLinkError) { 0 } }
+            it.onPcPollAchievements = { try { nativePollAchievements() } catch (_: UnsatisfiedLinkError) { "" } }
             it.pcDriverLabel = activeDriverLabel
             it.onCreate()
         }
@@ -154,6 +155,7 @@ class PcGameActivity : NativeActivity() {
     private external fun nativePulseButtons(names: String, ms: Int)
     private external fun nativePerfStats(out: FloatArray): Boolean
     private external fun nativeUiMode(): Int
+    private external fun nativePollAchievements(): String
 
     private fun toNative(block: () -> Unit): Boolean = try { block(); true } catch (_: UnsatisfiedLinkError) { false }
 

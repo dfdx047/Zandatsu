@@ -146,6 +146,13 @@ data class GameConfig(
         }
     }
 
+    private fun xboxCountryId(): Int = when (xboxLanguageId()) {
+        9 -> 13   // BR
+        5 -> 31   // ES
+        2 -> 53   // JP
+        else -> 103 // US
+    }
+
     fun toToml(): Map<String, Any> {
         val opt = !safeGpu
         val adreno = com.dfdx047.zandatsu.drivers.DriverRepository.isAdreno()
@@ -200,6 +207,7 @@ data class GameConfig(
             "debug_overlay_detail" to fpsDetail,
             "debug_overlay_language" to overlayLanguage(),
             "user_language" to xboxLanguageId(),
+            "user_country" to xboxCountryId(),
             "license_mask" to 4294967295L,
             "present_letterbox" to (effectiveAspect != "stretch"),
             "swordman_aspect" to effectiveAspect,

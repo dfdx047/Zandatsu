@@ -72,6 +72,7 @@ class GameOverlay @JvmOverloads constructor(
     var onPcPulse: ((String, Int) -> Unit)? = null
     var onPcPerfStats: ((FloatArray) -> Boolean)? = null
     var onPcUiMode: (() -> Int)? = null
+    var onPcPollAchievements: (() -> String)? = null
     var pcDriverLabel: String = "Sistema"
     private var pcUiMode: Int = 0
     private var achTotalCount: Int = 50
@@ -96,7 +97,31 @@ class GameOverlay @JvmOverloads constructor(
 
     private val achPoll = object : Runnable {
         override fun run() {
-            if (!pcMode) {
+            if (pcMode) {
+                val rawPc = runCatching { onPcPollAchievements?.invoke().orEmpty() }.getOrDefault("")
+                if (rawPc.length > 2) {
+                    runCatching {
+                        val arr = org.json.JSONArray(rawPc)
+                        for (i in 0 until arr.length()) {
+                            val code = arr.optString(i, "").trim()
+                            if (code.isNotEmpty()) {
+                                val pretty = code.removePrefix("ACH_")
+                                    .replace('_', ' ')
+                                    .lowercase(java.util.Locale.ROOT)
+                                    .split(' ')
+                                    .joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+                                showAchievementUnlocked(
+                                    title = pretty,
+                                    subtitle = code,
+                                    gamerscore = 0,
+                                    progressText = "PC",
+                                    iconFile = null,
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
                 val raw = NativeGameState.pollAchievementsJson()
                 if (raw.length > 2) {
                     runCatching {
@@ -200,6 +225,12 @@ class GameOverlay @JvmOverloads constructor(
 
     fun onCreate() {
         AppPaths.init(activity)
+        // NativeActivity (PcGameActivity) nao e ComponentActivity: o WindowRecomposer do Compose
+        // sobe ate a root view (host) para procurar ViewTreeLifecycleOwner e SavedStateRegistryOwner.
+        host?.let { root ->
+            root.setViewTreeLifecycleOwner(owner)
+            root.setViewTreeSavedStateRegistryOwner(owner)
+        }
         try {
             val fps = GameConfig.load().frameRate
             adpf = AdpfHint(activity, if (fps == 30) 33_333_333L else 16_666_667L).also { it.start() }
