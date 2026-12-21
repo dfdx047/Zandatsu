@@ -41,6 +41,19 @@ class PcGameActivity : NativeActivity() {
             Os.setenv("MGR_VSYNC", if (PcGame.vsync(this)) "1" else "0", true)
             Os.setenv("MGR_ASPECT", PcGame.aspectMode(this).toString(), true)
             Os.setenv("MGR_SIGNAL_SPIN_US", "0", true)
+            // Inclui todas as threads guest na sessao ADPF (Android 12+): essencial em SoCs MediaTek/Dimensity
+            // onde uclamp_min e bloqueado e o scheduler derruba os nucleos BIG para ~1.8 GHz durante gameplay.
+            Os.setenv("MGR_ADPF_ALL", "1", true)
+            val isAdreno = DriverRepository.isAdreno()
+            if (!isAdreno) {
+                // GPUs Mali/PowerVR: FP16 forcado em fragment shaders e remocao de barreiras de vertex
+                // causam corrupcao de sombras/HDR/z-fighting e VK_ERROR_DEVICE_LOST no tiler Mali.
+                Os.setenv("MGR_GPU_MALI", "1", true)
+                Os.setenv("MGR_DXVK_FP16", "0", true)
+                Os.setenv("MGR_DXVK_FRAG_BARRIER", "0", true)
+            } else {
+                Os.setenv("MGR_GPU_MALI", "0", true)
+            }
             val appLang = try {
                 resources.configuration.locales[0].language.lowercase(Locale.ROOT)
             } catch (_: Exception) {

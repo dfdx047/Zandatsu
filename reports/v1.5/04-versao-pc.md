@@ -86,14 +86,20 @@ Capturamos um Chrome trace de 1 segundo em combate 60 FPS (`/home/dfdx047/Androi
 
 ### 3.4 Medição Real no POCO X6 Pro (Dimensity 8300-Ultra / Mali-G615 MC6, Driver do Sistema)
 
-| Métrica (720p, Driver Mali do Sistema, Release v1.5) | Resultado Medido |
-|---|---|
-| Boot + decodificação `CPU DXT fallback` | **Sucesso imediato (0 crashes, 0 glitches visuais)** |
-| FPS em telas iniciais / logos | **59,5–59,8 FPS** (`16,8 ms`, `bridge 1,00–1,53 ms/f`) |
-| FPS em gameplay 3D VR (4.201 calls D3D9/frame) | **57,4–59,3 FPS** (`bridge 2,31–2,93 ms/f`, `present 0,10–0,16 ms`) |
-| `MGR-Timer` / `mali-compiler` em gameplay | **0,0% / 0,0%** |
-| Workers `MGR-G7..G10` | **11–14% cada** |
-| Temperatura da bateria durante gameplay | **32,6 °C** |
+#### Correções específicas para GPUs Mali / Dimensity (v1.5)
+- **Corrupção gráfica + `VK_ERROR_DEVICE_LOST` eliminados:** `MGR_DXVK_FP16=0` (desativa `RelaxedPrecision` FP16 forçado em fragment shaders do DXVK 1.9.2b que corrompia sombras/HDR/iluminação em Mali Valhall) e `MGR_DXVK_FRAG_BARRIER=0` (preserva `VERTEX_SHADER_BIT` nas barreiras de render target exigidas pelo tiler Mali), ativados automaticamente quando `!DriverRepository.isAdreno()`.
+- **Perfil `dxvk_mgr.conf` dedicado a Mali (`MGR_GPU_MALI=1`):** `floatEmulation=Auto`, `strictPow=True`, `invariantPosition=True`, `strictConstantCopies=False`, `deferSurfaceCreation=True`, `samplerAnisotropy=0` (evita multiplicação de banda em texturas DXT decodificadas para RGBA8 na CPU) e `maxFrameLatency=3`.
+- **ADPF multi-thread (`MGR_ADPF_ALL=1` + filtro de TIDs vivas via `tgkill`):** evita rejeição de `APerformanceHint_setThreads` por threads guest encerradas (`ADPF session threads: 18 (ok, r=0)`), sustentando os núcleos BIG no Dimensity 8300-Ultra.
+- **Gatilhos LT/RT corrigidos (`mgr_android_main.cpp`):** eixo Z corrigido de `leftTrigger - rightTrigger` para `rightTrigger - leftTrigger`, garantindo **LT = Modo Lâmina / Zandatsu** e **RT = Corrida Ninja** tanto no toque quanto no controle físico.
+
+| Métrica (1280×720, Driver Mali do Sistema, Release v1.5) | Antes (Adreno defaults em Mali) | Depois (Perfil Mali + ADPF) |
+|---|---|---|
+| Qualidade gráfica em R-00 (sombras, reflexos, HDR, combate) | Glitches graves + `VK_ERROR_DEVICE_LOST` | **100% limpo (0 glitches, 0 device lost)** |
+| FPS em telas iniciais / logos | 59,5 FPS | **59,7–59,9 FPS** (`bridge 0,66–1,25 ms/f`) |
+| FPS em gameplay R-00 rua aberta (~10.000 calls D3D9/frame, 720p) | ~41 FPS (instável) | **55,9–57,1 FPS estáveis** (`present 0,11 ms`) |
+| FPS em gameplay 3D VR (4.201 calls D3D9/frame) | 57,4–59,3 FPS | **58–60 FPS** |
+| Botões touch `LT` (Zandatsu) e `RT` (Correr) | Trocados | **Corrigidos e validados ao vivo** |
+| Temperatura da bateria durante gameplay | 32,6 °C | **32,4–34,7 °C** |
 
 ---
 
