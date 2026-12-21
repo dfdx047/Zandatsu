@@ -261,10 +261,30 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         private set
     @JvmName("changeTouchCameraSensitivity")
     fun setTouchCameraSensitivity(v: Float) {
-        val clamped = v.coerceIn(0.3f, 2.5f)
+        val clamped = v.coerceIn(0.3f, 4.0f)
         touchCameraSensitivity = clamped
         prefs.touchCameraSensitivity = clamped
     }
+
+    var achievementsNotify by mutableStateOf(prefs.achievementsNotify)
+        private set
+    @JvmName("changeAchievementsNotify")
+    fun setAchievementsNotify(v: Boolean) { achievementsNotify = v; prefs.achievementsNotify = v }
+
+    var achievementsSound by mutableStateOf(prefs.achievementsSound)
+        private set
+    @JvmName("changeAchievementsSound")
+    fun setAchievementsSound(v: Boolean) { achievementsSound = v; prefs.achievementsSound = v }
+
+    var autoLaunchGame by mutableStateOf(prefs.autoLaunchGame)
+        private set
+    @JvmName("changeAutoLaunchGame")
+    fun setAutoLaunchGame(v: Boolean) { autoLaunchGame = v; prefs.autoLaunchGame = v }
+
+    var portraitAlignTop by mutableStateOf(prefs.portraitAlignTop)
+        private set
+    @JvmName("changePortraitAlignTop")
+    fun setPortraitAlignTop(v: Boolean) { portraitAlignTop = v; prefs.portraitAlignTop = v }
 
     var touchScale by mutableStateOf(prefs.touchScale)
         private set
@@ -532,11 +552,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 for (uri in uris) {
                     try {
-                        val pkg = DlcFiles.import(ctx, uri) { done, total, name ->
+                        val pkgs = DlcFiles.importAll(ctx, uri) { done, total, name ->
                             busy = Busy(R.string.busy_importing_dlc, name, if (total > 0) done.toFloat() / total else null)
                         }
-                        AppLog.i("dlc", "importado: ${pkg.file} (${pkg.name}, ${pkg.bytes} bytes)")
-                        ok++
+                        pkgs.forEach { pkg ->
+                            AppLog.i("dlc", "importado: ${pkg.file} (${pkg.name}, ${pkg.bytes} bytes)")
+                            ok++
+                        }
                     } catch (e: DlcFiles.NotAPackage) {
                         AppLog.w("dlc", "nao e um pacote do 360: ${e.fileName}")
                         bad += e.fileName

@@ -183,7 +183,7 @@ fun ControlsScreen(vm: LauncherViewModel) {
             SettingSlider(
                 title = stringResource(R.string.settings_camera_sens),
                 value = vm.touchCameraSensitivity,
-                range = 0.3f..2.5f,
+                range = 0.3f..4.0f,
                 label = { v -> "${(v * 100).roundToInt()}%" },
             ) { v -> vm.setTouchCameraSensitivity(v) }
             SettingSwitch(stringResource(R.string.settings_touch_haptics), checked = vm.touchHaptics, onChange = vm::setTouchHaptics)

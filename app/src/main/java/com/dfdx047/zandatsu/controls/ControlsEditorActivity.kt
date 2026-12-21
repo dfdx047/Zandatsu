@@ -253,6 +253,7 @@ private fun AddMenu(open: Boolean, layout: ControlLayout, onDismiss: () -> Unit,
         "weapon_r" to R.string.helper_weapon_r,
         "subweapon" to R.string.helper_subweapon,
         "center_cam" to R.string.helper_center_cam,
+        "combo_yb" to R.string.helper_combo_yb,
         "menu" to R.string.helper_menu,
     )
     DropdownMenu(expanded = open, onDismissRequest = onDismiss) {

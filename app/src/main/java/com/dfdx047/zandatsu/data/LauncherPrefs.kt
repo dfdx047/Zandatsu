@@ -183,10 +183,29 @@ class LauncherPrefs(context: Context) {
         get() = prefs.getBoolean("touch_camera_delta", false)
         set(value) = prefs.edit().putBoolean("touch_camera_delta", value).apply()
 
-    /** Sensibilidade da camara por toque (0.3-2.5). */
+    /** Sensibilidade da camara por toque (0.3-4.0, issue #159). */
     var touchCameraSensitivity: Float
-        get() = prefs.getFloat("touch_camera_sens", 1.0f).coerceIn(0.3f, 2.5f)
-        set(value) = prefs.edit().putFloat("touch_camera_sens", value.coerceIn(0.3f, 2.5f)).apply()
+        get() = prefs.getFloat("touch_camera_sens", 1.0f).coerceIn(0.3f, 4.0f)
+        set(value) = prefs.edit().putFloat("touch_camera_sens", value.coerceIn(0.3f, 4.0f)).apply()
+
+    /** v1.5: notificacoes visuais e som de conquistas in-game. */
+    var achievementsNotify: Boolean
+        get() = prefs.getBoolean("ach_notify", true)
+        set(value) = prefs.edit().putBoolean("ach_notify", value).apply()
+
+    var achievementsSound: Boolean
+        get() = prefs.getBoolean("ach_sound", true)
+        set(value) = prefs.edit().putBoolean("ach_sound", value).apply()
+
+    /** Issue #169: abrir a launcher entrando direto no jogo (se instalado). */
+    var autoLaunchGame: Boolean
+        get() = prefs.getBoolean("auto_launch_game", false)
+        set(value) = prefs.edit().putBoolean("auto_launch_game", value).apply()
+
+    /** Issue #171: alinhamento vertical da tela do jogo no modo retrato (true = topo, false = centro). */
+    var portraitAlignTop: Boolean
+        get() = prefs.getBoolean("portrait_align_top", true)
+        set(value) = prefs.edit().putBoolean("portrait_align_top", value).apply()
 
     /** Tamanho de todos os botoes (multiplica o de cada um). */
     var touchScale: Float

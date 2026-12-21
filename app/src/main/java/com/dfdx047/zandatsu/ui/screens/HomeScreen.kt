@@ -422,12 +422,19 @@ private fun GameFilesCard(vm: LauncherViewModel) {
                                 color = MaterialTheme.colorScheme.error,
                             )
                         } else {
+                            val sizeStr = if (d.bytes < 1048576) "%d KB".format((d.bytes + 1023) / 1024) else "%.1f MB".format(d.bytes / 1048576.0)
                             Text(
-                                stringResource(if (d.installed) R.string.dlc_installed else R.string.dlc_pending) +
-                                    " · " + (if (d.bytes < 1048576) "%d KB".format((d.bytes + 1023) / 1024) else "%.1f MB".format(d.bytes / 1048576.0)),
+                                stringResource(if (d.installed) R.string.dlc_installed else R.string.dlc_pending) + " · " + sizeStr,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            if (d.needsTitleUpdate) {
+                                Text(
+                                    stringResource(R.string.dlc_needs_tu_hint),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = DfColors.Gold,
+                                )
+                            }
                         }
                     }
                     IconButton(onClick = { vm.removeDlc(d.file) }, enabled = vm.busy == null) {
@@ -484,6 +491,18 @@ private fun LaunchOptionsCard(vm: LauncherViewModel) {
             subtitle = stringResource(R.string.cheats_skip_logos_sub),
             checked = vm.skipLogos,
         ) { vm.changeSkipLogos(it) }
+        SettingSwitch(
+            title = stringResource(R.string.launch_auto_game),
+            subtitle = stringResource(R.string.launch_auto_game_sub),
+            checked = vm.autoLaunchGame,
+        ) { vm.setAutoLaunchGame(it) }
+        if (vm.gameOrientation == GameOrientation.PORTRAIT) {
+            SettingSwitch(
+                title = stringResource(R.string.portrait_align_top),
+                subtitle = stringResource(R.string.portrait_align_top_sub),
+                checked = vm.portraitAlignTop,
+            ) { vm.setPortraitAlignTop(it) }
+        }
         OutlinedButton(onClick = { vm.createShortcut(context) }, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.AddToHomeScreen, null)
             Spacer(Modifier.width(6.dp))

@@ -105,6 +105,7 @@ public class GameActivity extends SDLActivity {
         }
 
         // Controles por toque por cima do jogo (se nao foram desligados no launcher).
+        applyPortraitSurfacePosition();
         mOverlay = new GameOverlay(this);
         mOverlay.onCreate();
         watchFirstFrames(appDir);
@@ -452,6 +453,47 @@ public class GameActivity extends SDLActivity {
             orientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
         }
         setRequestedOrientation(orientation);
+    }
+
+    /**
+     * Issue #171 (alinhamento em retrato): quando ativado pelo usuario em modo vertical/sensor,
+     * posiciona o video em 16:9 no topo da tela deixando a metade inferior livre para os controles.
+     */
+    private void applyPortraitSurfacePosition() {
+        if (mSurface == null) return;
+        @SuppressWarnings("deprecation")
+        SharedPreferences prefs = getSharedPreferences("swordman", MODE_MULTI_PROCESS);
+        boolean alignTop = prefs.getBoolean("portrait_align_top", false);
+        android.content.res.Configuration cfg = getResources().getConfiguration();
+        boolean isPortrait = cfg.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT;
+        mSurface.post(() -> {
+            if (mSurface == null) return;
+            android.view.ViewGroup.LayoutParams lp = mSurface.getLayoutParams();
+            if (alignTop && isPortrait) {
+                android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                int w = dm.widthPixels;
+                int h = Math.min(dm.heightPixels, (w * 9) / 16);
+                if (lp instanceof android.widget.RelativeLayout.LayoutParams) {
+                    android.widget.RelativeLayout.LayoutParams rlp = (android.widget.RelativeLayout.LayoutParams) lp;
+                    rlp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                    rlp.height = h;
+                    rlp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_TOP, android.widget.RelativeLayout.TRUE);
+                    rlp.removeRule(android.widget.RelativeLayout.CENTER_IN_PARENT);
+                } else if (lp instanceof android.widget.FrameLayout.LayoutParams) {
+                    android.widget.FrameLayout.LayoutParams flp = (android.widget.FrameLayout.LayoutParams) lp;
+                    flp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                    flp.height = h;
+                    flp.gravity = android.view.Gravity.TOP;
+                }
+                mSurface.setLayoutParams(lp);
+            }
+        });
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyPortraitSurfacePosition();
     }
 
     /**

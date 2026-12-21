@@ -11,14 +11,21 @@ import com.dfdx047.zandatsu.ui.theme.SwordManTheme
 
 /**
  * Launcher Zandatsu (Jetpack Compose). AppCompatActivity por causa do idioma
- * por app (pt/en) tambem em Android 11 e 12.
+ * por app (pt/en/es) tambem em Android 11 e 12.
+ * Issue #169: suporta abrir direto no jogo quando autoLaunchGame esta ativo (ignorado ao voltar do jogo).
  */
 class LauncherActivity : AppCompatActivity() {
     private val vm: LauncherViewModel by viewModels()
+    private var autoLaunchedThisSession = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val fromGame = intent?.getBooleanExtra("from_game", false) == true
+        if (!fromGame && !autoLaunchedThisSession && vm.autoLaunchGame && vm.install?.playable == true && !vm.needsProfile) {
+            autoLaunchedThisSession = true
+            vm.play(this)
+        }
         setContent {
             SwordManTheme(themeMode = vm.themeMode, darkMode = vm.darkMode) {
                 LauncherApp(vm)
@@ -29,9 +36,7 @@ class LauncherActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Varredura do Turnip: continua sozinha (sem avisos de erro pelo meio).
         if (vm.continueTurnipSweep(this)) return
-        // Ao voltar do jogo: o menu rapido pode ter mudado opcoes e ha log novo.
         vm.reloadAfterGame()
     }
 }

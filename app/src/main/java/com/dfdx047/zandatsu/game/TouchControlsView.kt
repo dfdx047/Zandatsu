@@ -120,10 +120,10 @@ class TouchControlsView(context: Context) : View(context) {
     var invertBladeSwipe = false
     /** Issue #30/#66: camara por arrasto direto (estilo CODM/PUBGM). */
     var touchCameraDelta = false
-    /** Sensibilidade da camara por toque (0.3-2.5). */
+    /** Sensibilidade da camara por toque (0.3-4.0, issue #159). */
     var touchCameraSensitivity = 1.0f
         set(value) {
-            field = value.coerceIn(0.3f, 2.5f)
+            field = value.coerceIn(0.3f, 4.0f)
         }
     private var bladeId: String? = null
     private var bladeElement: ControlElement? = null
@@ -197,6 +197,20 @@ class TouchControlsView(context: Context) : View(context) {
 
     init {
         isHapticFeedbackEnabled = true
+    }
+
+    /** Devolve true se o ponto (x, y) cai sobre algum controle visivel (usado pelo toque direto no PC). */
+    fun ownsPoint(x: Float, y: Float): Boolean {
+        if (visibility != View.VISIBLE) return false
+        for (e in layout.elements) {
+            if (!e.visible) continue
+            if (e.kind == ElementKind.LOOK) continue
+            if (e.kind == ElementKind.STICK && e.id == "stick" && directional == Directional.DPAD) continue
+            if (e.kind == ElementKind.DPAD && e.id == "dpad" && directional == Directional.STICK) continue
+            val r = radius(e) * 1.15f
+            if (hypot((x - cx(e)).toDouble(), (y - cy(e)).toDouble()) <= r) return true
+        }
+        return false
     }
 
     private fun icon(i: ControlIcon): Drawable =

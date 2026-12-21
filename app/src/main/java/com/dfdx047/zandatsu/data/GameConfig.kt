@@ -126,6 +126,26 @@ data class GameConfig(
         return if (language == "pt" || language == "es") language else "en"
     }
 
+    /** Idioma Xbox 360 (XLanguage, patch 0196): PT-BR = 9, ES = 5, EN = 1, etc. */
+    private fun xboxLanguageId(): Int {
+        val language = (androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.language
+            ?: java.util.Locale.getDefault().language).lowercase(java.util.Locale.ROOT)
+        return when (language) {
+            "en" -> 1
+            "ja" -> 2
+            "de" -> 3
+            "fr" -> 4
+            "es" -> 5
+            "it" -> 6
+            "ko" -> 7
+            "pt" -> 9
+            "zh" -> 10
+            "pl" -> 11
+            "ru" -> 12
+            else -> 1
+        }
+    }
+
     fun toToml(): Map<String, Any> {
         val opt = !safeGpu
         val adreno = com.dfdx047.zandatsu.drivers.DriverRepository.isAdreno()
@@ -179,6 +199,8 @@ data class GameConfig(
             "debug_overlay" to showFps,
             "debug_overlay_detail" to fpsDetail,
             "debug_overlay_language" to overlayLanguage(),
+            "user_language" to xboxLanguageId(),
+            "license_mask" to 4294967295L,
             "present_letterbox" to (effectiveAspect != "stretch"),
             "swordman_aspect" to effectiveAspect,
             "swordman_aspect_choice" to aspect,

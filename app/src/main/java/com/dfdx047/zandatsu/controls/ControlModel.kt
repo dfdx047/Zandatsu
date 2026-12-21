@@ -112,8 +112,8 @@ enum class LayoutKind { GAMEPLAY, MENU, FULL }
  * ecra. O resto (Augment, Ripper, arma secundaria, itens) em botoes pequenos.
  */
 object GameActions {
-    /** Versao dos layouts do MGR (os ficheiros do Dragon Burst nao se reaproveitam). */
-    const val LAYOUT_VERSION = 2
+    /** Versao dos layouts do MGR (v3: layout compacto de menus + LB/RB). */
+    const val LAYOUT_VERSION = 3
 
     val LIGHT = setOf(PadInput.X)
     val HEAVY = setOf(PadInput.Y)
@@ -125,6 +125,8 @@ object GameActions {
     val SUBWEAPON = setOf(PadInput.LB)
     /** Esquiva (Defensive Offense): X + A juntos (a direcao vem do analogico). */
     val DODGE = ControlAction.Press(setOf(PadInput.X, PadInput.A))
+    /** Combo Y + B (agarrar / execucao em chefes, issue #159). */
+    val COMBO_YB = ControlAction.Press(setOf(PadInput.Y, PadInput.B))
     /** Ripper Mode: L3 + R3. */
     val RIPPER = ControlAction.Press(setOf(PadInput.L3, PadInput.R3))
     /** Atalho do menu do Android (Back + Start). */
@@ -133,6 +135,7 @@ object GameActions {
     /** Botoes que o editor pode juntar ("Adicionar"). */
     val HELPERS: List<Triple<String, ControlAction, ControlIcon>> = listOf(
         Triple("dodge", DODGE, ControlIcon.DODGE),
+        Triple("combo_yb", COMBO_YB, ControlIcon.HEAVY),
         Triple("ripper", RIPPER, ControlIcon.RIPPER),
         Triple("augment", ControlAction.Press(setOf(PadInput.UP)), ControlIcon.AUGMENT),
         Triple("item", ControlAction.Press(setOf(PadInput.DOWN)), ControlIcon.ITEM),
@@ -182,19 +185,18 @@ object GameActions {
     }
 
     /**
-     * Menus do jogo (27/10): so o direcional, confirmar (A) e voltar (B), e o Start (titulo, pausa, saltar cenas). O
-     * resto dos botoes esta no comando completo (botao de troca). A cruz tem id proprio: aparece mesmo com o
-     * analogico escolhido para andar.
+     * Menus do jogo (v1.5): layout compacto, discreto e ergonomico para operar todos os menus do MGR
+     * (360 e PC): direcional compacto, Confirmar (A), Voltar (B), abas (LB/RB) e Start discreto.
      */
     fun defaultMenuLayout(): ControlLayout {
-        val cx = 0.875f
-        val cy = 0.66f
         return ControlLayout(
             listOf(
-                ControlElement("m_dpad", ElementKind.DPAD, ControlAction.Press(emptySet()), ControlIcon.MACRO, "", 0.15f, 0.66f, 170f),
-                button("m_a", JUMP, ControlIcon.MACRO, "A", cx - 0.03f, cy + 0.12f, 76f),
-                button("m_b", ACTION, ControlIcon.MACRO, "B", cx + 0.065f, cy - 0.06f, 64f),
-                button("m_start", setOf(PadInput.START), ControlIcon.START, "START", 0.62f, 0.09f, 40f),
+                ControlElement("m_dpad", ElementKind.DPAD, ControlAction.Press(emptySet()), ControlIcon.MACRO, "", 0.11f, 0.76f, 112f, opacity = 0.85f),
+                button("m_a", JUMP, ControlIcon.MACRO, "A", 0.855f, 0.80f, 48f).copy(opacity = 0.90f),
+                button("m_b", ACTION, ControlIcon.MACRO, "B", 0.935f, 0.70f, 44f).copy(opacity = 0.88f),
+                button("m_lb", SUBWEAPON, ControlIcon.MACRO, "LB", 0.065f, 0.44f, 38f).copy(opacity = 0.80f),
+                button("m_rb", LOCK, ControlIcon.MACRO, "RB", 0.935f, 0.44f, 38f).copy(opacity = 0.80f),
+                button("m_start", setOf(PadInput.START), ControlIcon.START, "START", 0.58f, 0.085f, 34f).copy(opacity = 0.78f),
             ),
             menu = true,
         )
@@ -311,10 +313,12 @@ object ControlLayoutStore {
         return try {
             val saved = fromJson(JSONObject(f.readText()))
                 .copy(menu = kind != LayoutKind.GAMEPLAY, full = kind == LayoutKind.FULL)
-            // 27/10: o layout 1 de combate tinha gatilhos e ombros trocados; fica o do usuario (posicoes, tamanhos)
-            // com cada botao na entrada certa. Os menus do layout 1 dao lugar aos novos (so direcional + A/B).
+            // v1 -> v3 (combate/completo): corrige gatilhos/ombros e preserva posicoes do jogador.
+            // v2 -> v3: preserva combate/completo do jogador; atualiza layout antigo de menus (botoes grandes) para o compacto.
             if (saved.version == 1 && kind != LayoutKind.MENU && saved.elements.isNotEmpty()) {
                 migrateV1(saved)
+            } else if (saved.version == 2 && kind != LayoutKind.MENU && saved.elements.isNotEmpty()) {
+                saved.copy(version = GameActions.LAYOUT_VERSION)
             } else if (saved.version != GameActions.LAYOUT_VERSION || saved.elements.isEmpty()) {
                 GameActions.defaultLayout(kind)
             } else {
