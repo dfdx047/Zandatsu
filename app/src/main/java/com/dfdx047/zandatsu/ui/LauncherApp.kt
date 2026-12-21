@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Save
@@ -95,6 +96,7 @@ import com.dfdx047.zandatsu.ui.theme.DfColors
  */
 enum class LauncherTab(@StringRes val title: Int, val icon: ImageVector, val main: Boolean = true) {
     HOME(R.string.tab_home, Icons.Filled.Home),
+    PC(R.string.tab_pc, Icons.Filled.Computer),
     PERFORMANCE(R.string.tab_graphics, Icons.Filled.Tune),
     CONTROLS(R.string.tab_controls, Icons.Filled.Gamepad),
     DRIVERS(R.string.tab_drivers, Icons.Filled.Memory),
@@ -125,13 +127,14 @@ fun LauncherApp(vm: LauncherViewModel) {
         tab = if (!tab.main) LauncherTab.MORE else LauncherTab.HOME
     }
 
-    // Primeiro arranque: o jogador escolhe o perfil (nada pre-escolhido).
-    if (vm.needsProfile) com.dfdx047.zandatsu.ui.screens.ProfilePicker(vm)
+    // Primeiro arranque: o jogador escolhe o perfil do 360 so quando estiver fora da aba PC.
+    if (vm.needsProfile && tab != LauncherTab.PC) com.dfdx047.zandatsu.ui.screens.ProfilePicker(vm)
 
     val config = LocalConfiguration.current
     val rail = config.screenWidthDp > config.screenHeightDp && config.screenWidthDp >= 600
     val current = if (tab.main) tab else LauncherTab.MORE
-    val mains = LauncherTab.entries.filter { it.main }
+    val pcAvailable = remember { com.dfdx047.zandatsu.pc.PcGame.available(context) }
+    val mains = LauncherTab.entries.filter { it.main && (it != LauncherTab.PC || pcAvailable) }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -198,8 +201,8 @@ fun LauncherApp(vm: LauncherViewModel) {
         }
     }
 
-    if (vm.showGpuNotice) GpuNotice(vm, openTab = { tab = it })
-    if (vm.showWhatsNew && !vm.showGpuNotice && !vm.needsProfile) WhatsNewDialog(vm)
+    if (vm.showGpuNotice && tab != LauncherTab.PC) GpuNotice(vm, openTab = { tab = it })
+    if (vm.showWhatsNew && !vm.showGpuNotice && !vm.needsProfile && tab != LauncherTab.PC) WhatsNewDialog(vm)
     if (vm.showUpdateDialog) UpdateDialog(vm)
     vm.errorReport?.let { ErrorDialog(vm, it, openTab = { t -> tab = t }) }
 }
@@ -254,6 +257,7 @@ private fun TabContent(tab: LauncherTab, vm: LauncherViewModel, goTo: (LauncherT
         Box(Modifier.fillMaxHeight().widthIn(max = 920.dp)) {
             when (tab) {
                 LauncherTab.HOME -> HomeScreen(vm, goTo)
+                LauncherTab.PC -> com.dfdx047.zandatsu.ui.screens.PcScreen(goTo)
                 LauncherTab.PERFORMANCE -> PerformanceScreen(vm)
                 LauncherTab.CONTROLS -> ControlsScreen(vm)
                 LauncherTab.DRIVERS -> DriversScreen(vm)

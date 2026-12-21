@@ -52,8 +52,8 @@ android {
         // estao todos disponiveis no bionic.
         minSdk = 30
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.4.1"  // a v1.0 publicada saiu como 0.1.0 (1): o aviso de atualizacao voltava sempre (issue #1)
+        versionCode = 9
+        versionName = "1.5"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -106,6 +106,9 @@ android {
             java.srcDir("../external/rexglue-sdk/thirdparty/sdl3/android-project/app/src/main/java")
             // libgame.zdat + libgame.json: o codigo do jogo encriptado (tools/pack-libgame.py, chamado pelo CMake).
             assets.srcDir("build/zandatsu-assets")
+            // Port de PC (v1.5): libmgrpc.zdat/json encriptados e .so nativas sem codigo do jogo (libmgrlab, libdxvk_android).
+            assets.srcDir("../build/pc/assets")
+            jniLibs.srcDir("../build/pc/jnilibs")
         }
     }
 
@@ -177,6 +180,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("org.tukaani:xz:1.10")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
 

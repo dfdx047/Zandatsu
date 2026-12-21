@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsEsports
@@ -305,6 +306,10 @@ class MenuModel(private val context: Context, private val prefs: LauncherPrefs, 
     private var touchCameraSensitivity by mutableFloatStateOf(prefs.touchCameraSensitivity)
     private var pauseMenus by mutableStateOf(prefs.pauseOnMenus)
     private var hideOverlayButtons by mutableStateOf(prefs.hideOverlayButtons)
+    private var pcHudLevel by mutableIntStateOf(com.dfdx047.zandatsu.pc.PcGame.perfHudLevel(context))
+    private var pcCutsceneBtn by mutableStateOf(com.dfdx047.zandatsu.pc.PcGame.cutsceneButton(context))
+    private var pcCompactMenu by mutableStateOf(com.dfdx047.zandatsu.pc.PcGame.compactMenuControls(context))
+    private var achSummary by mutableStateOf<com.dfdx047.zandatsu.data.AchievementsSummary?>(null)
     private var confirmExit by mutableStateOf(false)
 
     private fun s(id: Int) = context.getString(id)
@@ -330,6 +335,15 @@ class MenuModel(private val context: Context, private val prefs: LauncherPrefs, 
         touchCameraSensitivity = prefs.touchCameraSensitivity
         pauseMenus = prefs.pauseOnMenus
         hideOverlayButtons = prefs.hideOverlayButtons
+        if (actions.pcMode) {
+            pcHudLevel = com.dfdx047.zandatsu.pc.PcGame.perfHudLevel(context)
+            pcCutsceneBtn = com.dfdx047.zandatsu.pc.PcGame.cutsceneButton(context)
+            pcCompactMenu = com.dfdx047.zandatsu.pc.PcGame.compactMenuControls(context)
+        }
+        Thread({
+            val s = runCatching { com.dfdx047.zandatsu.data.AchievementsRepo.load(context) }.getOrNull()
+            Handler(Looper.getMainLooper()).post { achSummary = s }
+        }, "ZandatsuMenuAch").apply { isDaemon = true }.start()
         confirmExit = false
         selfTestRefused = false
         AppLog.i("menu", "aberto")
@@ -363,18 +377,95 @@ class MenuModel(private val context: Context, private val prefs: LauncherPrefs, 
             s(R.string.menu_tab_pause),
             s(R.string.menu_tab_video),
             s(R.string.tab_controls),
+            s(R.string.tab_achievements),
             s(R.string.menu_tab_system),
         )
 
     /** Indice da aba dos controles (a engrenagem abre nela). */
     val controlsTab = 2
 
-    // 12/11 (painel lateral): 4 abas, so o que se muda com o jogo a correr.
+    // 12/11 (painel lateral): abas, so o que se muda com o jogo a correr (+ Conquistas na v1.5).
     fun items(tab: Int): List<MenuItem> = when (tab) {
         0 -> pauseItems()
-        1 -> videoItems() + effectItems()
+        1 -> if (actions.pcMode) pcVideoItems() else (videoItems() + effectItems())
         2 -> controlItems()
+        3 -> achievementItems()
         else -> systemItems()
+    }
+
+    private fun pcVideoItems(): List<MenuItem> {
+        val list = ArrayList<MenuItem>()
+        list += choice(
+            s(R.string.pc_hud_title), null,
+            listOf(
+                0 to s(R.string.fps_meter_off),
+                1 to s(R.string.fps_meter_simple),
+                2 to s(R.string.fps_meter_full),
+            ),
+            pcHudLevel,
+        ) { v ->
+            pcHudLevel = v
+            com.dfdx047.zandatsu.pc.PcGame.setPerfHudLevel(context, v)
+            appearance()
+        }
+        list += MToggle(s(R.string.pc_cutscene_btn_title), s(R.string.pc_cutscene_btn_sub), pcCutsceneBtn) { v ->
+            pcCutsceneBtn = v
+            com.dfdx047.zandatsu.pc.PcGame.setCutsceneButton(context, v)
+            appearance()
+        }
+        list += MToggle(s(R.string.pc_compact_menu_ctl_title), s(R.string.pc_compact_menu_ctl_sub), pcCompactMenu) { v ->
+            pcCompactMenu = v
+            com.dfdx047.zandatsu.pc.PcGame.setCompactMenuControls(context, v)
+            appearance()
+        }
+        list += MInfo(s(R.string.pc_menu_launcher_note))
+        return list
+    }
+
+    private fun achievementItems(): List<MenuItem> {
+        val list = ArrayList<MenuItem>()
+        val sum = achSummary
+        if (sum == null) {
+            list += MInfo(s(R.string.achievements_loading))
+            return list
+        }
+        if (sum.items.isEmpty()) {
+            list += MInfo(s(R.string.achievements_empty))
+            return list
+        }
+        list += MHeader(
+            s(
+                R.string.achievements_progress_pct_sub,
+                sum.unlockedCount,
+                sum.totalCount,
+                sum.percent,
+                sum.unlockedScore,
+                sum.totalScore,
+            ),
+        )
+        list += MToggle(s(R.string.achievements_notify_toggle), s(R.string.achievements_notify_toggle_sub), prefs.achievementsNotify) { v ->
+            prefs.achievementsNotify = v
+        }
+        list += MToggle(s(R.string.achievements_sound_toggle), s(R.string.achievements_sound_toggle_sub), prefs.achievementsSound) { v ->
+            prefs.achievementsSound = v
+        }
+        val unlocked = sum.items.filter { it.unlocked }
+        if (unlocked.isNotEmpty()) {
+            list += MHeader(s(R.string.achievements_filter_unlocked, unlocked.size))
+            for (a in unlocked) {
+                list += MInfo("✓ ${a.label} (${a.gamerscore} G) — ${a.description}")
+            }
+        }
+        val locked = sum.items.filter { !it.unlocked }
+        if (locked.isNotEmpty()) {
+            list += MHeader(s(R.string.achievements_filter_locked, locked.size))
+            for (a in locked) {
+                val title = if (a.isSecret) s(R.string.achievements_secret_title) else a.label
+                val desc = if (a.isSecret) "" else " — ${a.unachieved.ifBlank { a.description }}"
+                list += MInfo("○ $title (${a.gamerscore} G)$desc")
+            }
+        }
+        return list
     }
 
     private fun <T> choice(
@@ -778,7 +869,7 @@ class MenuModel(private val context: Context, private val prefs: LauncherPrefs, 
             appearance()
         }
         list += MStep(s(R.string.settings_camera_sens), null, "${(touchCameraSensitivity * 100).roundToInt()}%") { d ->
-            val next = ((touchCameraSensitivity * 10).roundToInt() + d).coerceIn(3, 25) / 10f
+            val next = ((touchCameraSensitivity * 10).roundToInt() + d).coerceIn(3, 40) / 10f
             touchCameraSensitivity = next
             prefs.touchCameraSensitivity = next
             appearance()
@@ -1012,7 +1103,7 @@ private fun MenuHeader(controller: MenuController) {
     }
 }
 
-private val TAB_ICONS = listOf(Icons.Filled.Pause, Icons.Filled.Tune, Icons.Filled.SportsEsports, Icons.Filled.Settings)
+private val TAB_ICONS = listOf(Icons.Filled.Pause, Icons.Filled.Tune, Icons.Filled.SportsEsports, Icons.Filled.EmojiEvents, Icons.Filled.Settings)
 
 @Composable
 private fun MenuTabs(tabs: List<String>, controller: MenuController) {

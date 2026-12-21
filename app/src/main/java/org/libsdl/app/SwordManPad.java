@@ -25,16 +25,33 @@ public final class SwordManPad {
     // LX, LY, RX, RY, LT, RT.
     private static final int AXIS_MASK = 0x003F;
 
+    public interface Sink {
+        void button(int keycode, boolean down);
+        void axis(int axis, float value);
+    }
+
     private static boolean sAttached;
+    private static volatile Sink sSink;
 
     private SwordManPad() {}
 
+    public static synchronized void setSink(Sink sink) {
+        sSink = sink;
+        if (sink != null) {
+            sAttached = true;
+        }
+    }
+
     public static synchronized boolean isAttached() {
-        return sAttached;
+        return sAttached || sSink != null;
     }
 
     /** Liga o comando virtual. Chamar depois do SDL arrancar (o jogo ja a correr). */
     public static synchronized boolean attach() {
+        if (sSink != null) {
+            sAttached = true;
+            return true;
+        }
         if (sAttached) {
             return true;
         }
@@ -60,6 +77,10 @@ public final class SwordManPad {
     }
 
     public static synchronized void detach() {
+        if (sSink != null) {
+            sAttached = false;
+            return;
+        }
         if (!sAttached) {
             return;
         }
@@ -71,6 +92,11 @@ public final class SwordManPad {
     }
 
     public static void button(int keycode, boolean down) {
+        Sink sink = sSink;
+        if (sink != null) {
+            sink.button(keycode, down);
+            return;
+        }
         if (!sAttached) {
             return;
         }
@@ -82,6 +108,11 @@ public final class SwordManPad {
     }
 
     public static void axis(int axis, float value) {
+        Sink sink = sSink;
+        if (sink != null) {
+            sink.axis(axis, value);
+            return;
+        }
         if (!sAttached) {
             return;
         }

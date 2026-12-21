@@ -40,6 +40,8 @@ enum class InGameScreen { CLOSED, MENU, EDITOR }
 
 /** Acoes do menu, implementadas pelo GameOverlay. */
 interface InGameActions {
+    /** Port de PC (PcGameActivity): o menu esconde as opcoes do 360 e mostra o HUD/cutscene do PC. */
+    val pcMode: Boolean get() = false
     fun resume()
     fun openEditor()
     fun closeEditor()

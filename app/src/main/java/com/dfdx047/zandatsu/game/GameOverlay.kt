@@ -51,7 +51,11 @@ import org.libsdl.app.SwordManPad
  *
  * Chamado pelo GameActivity (Java) nos eventos do ciclo de vida e de input.
  */
-class GameOverlay(private val activity: Activity) : InputManager.InputDeviceListener, InGameActions {
+class GameOverlay @JvmOverloads constructor(
+    private val activity: Activity,
+    override val pcMode: Boolean = false,
+    private val host: ViewGroup? = null,
+) : InputManager.InputDeviceListener, InGameActions {
     private val prefs = LauncherPrefs(activity)
     private val engine = HelperEngine()
     private val main = Handler(Looper.getMainLooper())
@@ -60,7 +64,107 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
     private var gear: ImageView? = null
     private var pauseButton: ImageView? = null
     private var layoutButton: ImageView? = null
+    private var perfHud: PerfHudView? = null
+    private var cutsceneBar: View? = null
+    private var achievementToast: AchievementToastView? = null
     private var compose: ComposeView? = null
+    var onMenuChanged: ((Boolean) -> Unit)? = null
+    var onPcPulse: ((String, Int) -> Unit)? = null
+    var onPcPerfStats: ((FloatArray) -> Boolean)? = null
+    var onPcUiMode: (() -> Int)? = null
+    var pcDriverLabel: String = "Sistema"
+    private var pcUiMode: Int = 0
+    private var achTotalCount: Int = 50
+    private var achUnlockedCount: Int = 0
+
+    private val pcModePoll = object : Runnable {
+        override fun run() {
+            if (!pcMode) return
+            val next = onPcUiMode?.invoke() ?: pcUiMode
+            if (next != pcUiMode) {
+                pcUiMode = next
+                inBattle = (pcUiMode == 2)
+                view?.let {
+                    it.releaseAll()
+                    it.layout = currentLayout()
+                }
+                updateVisibility()
+            }
+            main.postDelayed(this, 180L)
+        }
+    }
+
+    private val achPoll = object : Runnable {
+        override fun run() {
+            if (!pcMode) {
+                val raw = NativeGameState.pollAchievementsJson()
+                if (raw.length > 2) {
+                    runCatching {
+                        val arr = org.json.JSONArray(raw)
+                        for (i in 0 until arr.length()) {
+                            val o = arr.getJSONObject(i)
+                            achUnlockedCount++
+                            val label = o.optString("label", "").ifBlank { "#${o.optInt("id")}" }
+                            val score = o.optInt("score", 0)
+                            val imageId = o.optInt("imageId", 0)
+                            val progress = if (achTotalCount > 0) "$achUnlockedCount/$achTotalCount" else ""
+                            showAchievementUnlocked(
+                                title = label,
+                                subtitle = o.optString("desc", ""),
+                                gamerscore = score,
+                                progressText = progress,
+                                iconFile = com.dfdx047.zandatsu.data.AchievementsRepo.iconFileFor(imageId),
+                            )
+                        }
+                    }
+                }
+            }
+            main.postDelayed(this, 400L)
+        }
+    }
+
+    fun isPcMenuMode(): Boolean = pcMode && pcUiMode == 0
+    fun isPcCutsceneMode(): Boolean = pcMode && pcUiMode == 1
+
+    fun touchOwnsPoint(x: Float, y: Float): Boolean {
+        val hitButton = listOfNotNull(gear, pauseButton, layoutButton, cutsceneBar).any { b ->
+            if (b.visibility != View.VISIBLE) return@any false
+            val loc = IntArray(2)
+            b.getLocationInWindow(loc)
+            x >= loc[0] && x <= loc[0] + b.width && y >= loc[1] && y <= loc[1] + b.height
+        }
+        return hitButton || (view?.ownsPoint(x, y) == true)
+    }
+
+    fun showAchievementUnlocked(
+        title: String,
+        subtitle: String = "",
+        gamerscore: Int = 0,
+        progressText: String = "",
+        iconFile: java.io.File? = null,
+    ) {
+        val toast = achievementToast ?: return
+        val notify = prefs.achievementsNotify
+        val sound = prefs.achievementsSound
+        if (!notify && !sound) return
+        val vol = (GameConfig.load().volume / 100f).coerceIn(0.15f, 1.0f)
+        toast.enqueue(
+            AchievementToastView.ToastData(
+                title = title,
+                subtitle = subtitle,
+                gamerscore = gamerscore,
+                progressText = progressText,
+                iconFile = iconFile,
+            ),
+            notifyVisual = notify,
+            playSound = sound,
+            soundVolume = vol,
+        )
+    }
+
+    private fun attach(v: View, lp: ViewGroup.LayoutParams) {
+        if (host != null) host.addView(v, lp) else activity.addContentView(v, lp)
+    }
     private val owner = OverlayOwner()
     private val screen = mutableStateOf(InGameScreen.CLOSED)
     /** Menu do jogo do Android (AndroidMenu.kt): navegacao e opcoes. */
@@ -172,8 +276,9 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
         }
         view = v
         autoShown = !physicalPadConnected()
+        if (pcMode) inBattle = false
         applyAppearance()
-        activity.addContentView(
+        attach(
             v,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
@@ -181,7 +286,7 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
         // Engrenagem (canto de cima a esquerda): menu dos controles.
         val g = roundButton(R.drawable.ic_btn_menu, R.string.ingame_title) { openMenuAt(menuModel.controlsTab) }
         gear = g
-        activity.addContentView(
+        attach(
             g,
             FrameLayout.LayoutParams((40 * density).toInt(), (40 * density).toInt(), Gravity.TOP or Gravity.START).apply {
                 leftMargin = (14 * density).toInt()
@@ -191,7 +296,7 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
         // Pause (em cima, ao centro): opcoes do jogo.
         val pb = roundButton(R.drawable.ic_btn_pause, R.string.port_menu_title) { openMenuAt(0) }
         pauseButton = pb
-        activity.addContentView(
+        attach(
             pb,
             FrameLayout.LayoutParams((40 * density).toInt(), (40 * density).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
                 topMargin = (10 * density).toInt()
@@ -225,7 +330,7 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
             }
         }
         layoutButton = lb
-        activity.addContentView(
+        attach(
             lb,
             FrameLayout.LayoutParams((40 * density).toInt(), (40 * density).toInt(), Gravity.TOP or Gravity.START).apply {
                 leftMargin = (64 * density).toInt()
@@ -233,14 +338,68 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
             },
         )
 
+        if (pcMode) {
+            // HUD de desempenho ao vivo do PC (topo direito).
+            val hud = PerfHudView(activity, pcDriverLabel) { out -> onPcPerfStats?.invoke(out) ?: false }.apply {
+                level = com.dfdx047.zandatsu.pc.PcGame.perfHudLevel(activity)
+            }
+            perfHud = hud
+            attach(
+                hud,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+                    rightMargin = (12 * density).toInt()
+                    topMargin = (10 * density).toInt()
+                },
+            )
+            // Botao discreto START durante cutscenes no PC.
+            val cs = android.widget.TextView(activity).apply {
+                text = "START"
+                setTextColor(Color.parseColor("#FFD27A"))
+                textSize = 11f
+                setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = 14f * density
+                    setColor(Color.argb(150, 14, 18, 24))
+                    setStroke((1f * density).toInt(), Color.argb(160, 255, 210, 122))
+                }
+                setOnClickListener { onPcPulse?.invoke("START", 120) }
+                visibility = View.GONE
+            }
+            cutsceneBar = cs
+            attach(
+                cs,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
+                    rightMargin = (16 * density).toInt()
+                    bottomMargin = (16 * density).toInt()
+                },
+            )
+            main.postDelayed(pcModePoll, 500L)
+        }
+
+        // Banner animado de conquistas in-game (v1.5, nao rouba foco nem bloqueia toque).
+        val toast = AchievementToastView(activity)
+        achievementToast = toast
+        attach(
+            toast,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+        )
+        Thread({
+            runCatching {
+                val summary = com.dfdx047.zandatsu.data.AchievementsRepo.load(activity)
+                if (summary.totalCount > 0) {
+                    achTotalCount = summary.totalCount
+                    achUnlockedCount = summary.unlockedCount
+                }
+            }
+        }, "ZandatsuAchInit").apply { isDaemon = true }.start()
+        main.postDelayed(achPoll, 1500L)
+
         // Menus (Compose), escondidos ate um dos botoes ser tocado.
         val c = ComposeView(activity).apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
             setContent {
-                // O tema da launcher (MGR ou Material You). O menu segue tambem o claro/escuro dela (12/11); o
-                // editor dos controles continua escuro por cima do jogo.
                 val dark = if (screen.value == InGameScreen.MENU) prefs.darkMode else DarkMode.DARK
                 SwordManTheme(themeMode = prefs.themeMode, darkMode = dark) {
                     InGameOverlay(screen.value, prefs, this@GameOverlay, menuModel, menuController)
@@ -248,7 +407,7 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
             }
             visibility = View.GONE
         }
-        activity.addContentView(
+        attach(
             c,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
@@ -397,8 +556,9 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
             view?.releaseAll()
         }
         updateVisibility()
-        // Com o menu aberto o jogo fica pausado (GPU + audio), se o usuario quiser.
-        engine.menuOpen = s != InGameScreen.CLOSED && prefs.pauseOnMenus
+        val pause = s != InGameScreen.CLOSED && prefs.pauseOnMenus
+        onMenuChanged?.invoke(pause)
+        engine.menuOpen = pause
         engine.start()
     }
 
@@ -451,6 +611,7 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
         com.dfdx047.zandatsu.data.AppLog.i("game", "saida pelo menu")
         activity.startActivity(
             android.content.Intent(activity, com.dfdx047.zandatsu.LauncherActivity::class.java)
+                .putExtra("from_game", true)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP),
         )
         activity.finishAndRemoveTask()
@@ -488,6 +649,9 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
         gear?.alpha = a
         pauseButton?.alpha = a
         layoutButton?.alpha = a
+        if (pcMode) {
+            perfHud?.level = com.dfdx047.zandatsu.pc.PcGame.perfHudLevel(activity)
+        }
         updateVisibility()
     }
 
@@ -498,10 +662,12 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
         applyAppearance()
         if (SwordManPad.isAttached()) engine.start()
         gpuStats?.start()
+        perfHud?.start()
     }
 
     fun onPause() {
         gpuStats?.stop()
+        perfHud?.stop()
         view?.releaseAll()
         engine.stop()
     }
@@ -510,8 +676,12 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
         adpf?.stop()
         autoPilot.unregister()
         gpuStats?.stop()
+        perfHud?.stop()
+        achievementToast?.clear()
         NativeGameState.forceResume()
         main.removeCallbacks(attachRunnable)
+        main.removeCallbacks(pcModePoll)
+        main.removeCallbacks(achPoll)
         inputManager.unregisterInputDeviceListener(this)
         engine.release()
         SwordManPad.detach()
@@ -542,21 +712,32 @@ class GameOverlay(private val activity: Activity) : InputManager.InputDeviceList
     private fun updateVisibility() {
         val v = view ?: return
         val menuOpen = isMenuOpen()
-        val show = !menuOpen && when (prefs.touchMode) {
+        val baseShow = !menuOpen && when (prefs.touchMode) {
             TouchMode.ON -> true
             TouchMode.OFF -> false
             TouchMode.AUTO -> autoShown
         }
+        val show = if (pcMode) {
+            when (pcUiMode) {
+                1 -> false  // Cutscene: esconde controles de combate/menu
+                0 -> baseShow && (onMap || com.dfdx047.zandatsu.pc.PcGame.compactMenuControls(activity))
+                else -> baseShow
+            }
+        } else {
+            baseShow
+        }
         if (!show) v.releaseAll()
         v.visibility = if (show) View.VISIBLE else View.GONE
-        // Engrenagem e pause ficam sempre (menos com um menu aberto ou hideOverlayButtons ligado). Teste do
-        // compositor: "env:DF_HIDE_BUTTONS = 1" no cvars.txt tambem os esconde (o Back abre o menu).
         val hideAll = prefs.hideOverlayButtons || android.system.Os.getenv("DF_HIDE_BUTTONS") == "1"
         val buttons = if (menuOpen || hideAll) View.GONE else View.VISIBLE
         gear?.visibility = buttons
         pauseButton?.visibility = buttons
-        // A troca de layout so faz sentido com os controles da tela a mostra.
         layoutButton?.visibility = if (show && !hideAll) View.VISIBLE else View.GONE
+        cutsceneBar?.visibility = if (pcMode && !menuOpen && pcUiMode == 1 && com.dfdx047.zandatsu.pc.PcGame.cutsceneButton(activity)) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
     }
 
     override fun onInputDeviceAdded(deviceId: Int) {
