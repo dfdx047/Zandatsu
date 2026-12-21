@@ -40,7 +40,7 @@ class PcGameActivity : NativeActivity() {
             Os.setenv("MGR_WINDOW_MODE", PcGame.windowMode(this).toString(), true)
             Os.setenv("MGR_VSYNC", if (PcGame.vsync(this)) "1" else "0", true)
             Os.setenv("MGR_ASPECT", PcGame.aspectMode(this).toString(), true)
-            Os.setenv("MGR_SIGNAL_SPIN_US", "15", true)
+            Os.setenv("MGR_SIGNAL_SPIN_US", "0", true)
             val appLang = try {
                 resources.configuration.locales[0].language.lowercase(Locale.ROOT)
             } catch (_: Exception) {

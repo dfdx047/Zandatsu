@@ -4,7 +4,7 @@
 **Data:** 2026-12-21  
 **Artefato Release Assinado:** [`APK/versao-jogavel/Zandatsu-v1.5.apk`](file:///home/dfdx047/AndroidStudioProjects/ProjectSwordMan/APK/versao-jogavel/Zandatsu-v1.5.apk)  
 **Tamanho:** `108 MB` (contém Xbox 360 dual-march ARMv8.2 + ARMv8.0 + Versão PC + DXVK universal Mali/Adreno)  
-**SHA-256:** `9876d4bceab08768dd59ddb168b7043cad5ea3f79b1e251da85908ec35304c5d`  
+**SHA-256:** `1131c681e753c0a89b3de6f99e1d34ba543185b871e59591cf24f9289f562684`  
 **Certificado de Assinatura:** `SHA-256: 1a7325cfc351e27b9edf2882ace9ae2f1891989834de506e545c1f1a3fa9f532` (**idêntico ao `Zandatsu-v1.4.1.apk`**)
 
 ---
@@ -83,7 +83,7 @@ Testado ponta a ponta em **ambos** os dispositivos reais da bancada:
 - **Crashes pós-cutscene (#166, #172):** guarda de kernel contra handles `XEvent`/`XObject` obsoletos nas transições de vídeo (R-03 Monsoon, `ev6050.usm`).
 - Adicionado `.recomp.json` na raiz do repositório (#158).
 
-**SHA-256 (`Zandatsu-v1.5.apk`):** `9876d4bceab08768dd59ddb168b7043cad5ea3f79b1e251da85908ec35304c5d`
+**SHA-256 (`Zandatsu-v1.5.apk`):** `1131c681e753c0a89b3de6f99e1d34ba543185b871e59591cf24f9289f562684`
 ```
 
 ---
@@ -109,7 +109,7 @@ Testado ponta a ponta em **ambos** os dispositivos reais da bancada:
 - **Post-cutscene crash fixes (#166, #172):** kernel guard for stale `XEvent`/`XObject` handles during FMV transitions (R-03 Monsoon, `ev6050.usm`).
 - Added `.recomp.json` manifest for recomp.board (#158).
 
-**SHA-256 (`Zandatsu-v1.5.apk`):** `9876d4bceab08768dd59ddb168b7043cad5ea3f79b1e251da85908ec35304c5d`
+**SHA-256 (`Zandatsu-v1.5.apk`):** `1131c681e753c0a89b3de6f99e1d34ba543185b871e59591cf24f9289f562684`
 ```
 
 ---
@@ -135,7 +135,7 @@ Testado ponta a ponta em **ambos** os dispositivos reais da bancada:
 - **Cierres tras cinemáticas corregidos (#166, #172)** (R-03 Monsoon, `ev6050.usm`).
 - Añadido `.recomp.json` en la raíz del repositorio (#158).
 
-**SHA-256 (`Zandatsu-v1.5.apk`):** `9876d4bceab08768dd59ddb168b7043cad5ea3f79b1e251da85908ec35304c5d`
+**SHA-256 (`Zandatsu-v1.5.apk`):** `1131c681e753c0a89b3de6f99e1d34ba543185b871e59591cf24f9289f562684`
 ```
 
 ---

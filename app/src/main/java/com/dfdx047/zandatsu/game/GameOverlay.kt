@@ -75,6 +75,7 @@ class GameOverlay @JvmOverloads constructor(
     var onPcPollAchievements: (() -> String)? = null
     var pcDriverLabel: String = "Sistema"
     private var pcUiMode: Int = 0
+    private var cutsceneMenuOverride: Boolean = false
     private var achTotalCount: Int = 50
     private var achUnlockedCount: Int = 0
 
@@ -84,6 +85,7 @@ class GameOverlay @JvmOverloads constructor(
             val next = onPcUiMode?.invoke() ?: pcUiMode
             if (next != pcUiMode) {
                 pcUiMode = next
+                if (pcUiMode != 1) cutsceneMenuOverride = false
                 inBattle = (pcUiMode == 2)
                 view?.let {
                     it.releaseAll()
@@ -148,8 +150,8 @@ class GameOverlay @JvmOverloads constructor(
         }
     }
 
-    fun isPcMenuMode(): Boolean = pcMode && pcUiMode == 0
-    fun isPcCutsceneMode(): Boolean = pcMode && pcUiMode == 1
+    fun isPcMenuMode(): Boolean = pcMode && (pcUiMode == 0 || (pcUiMode == 1 && cutsceneMenuOverride))
+    fun isPcCutsceneMode(): Boolean = pcMode && pcUiMode == 1 && !cutsceneMenuOverride
 
     fun touchOwnsPoint(x: Float, y: Float): Boolean {
         val hitButton = listOfNotNull(gear, pauseButton, layoutButton, cutsceneBar).any { b ->
@@ -393,7 +395,22 @@ class GameOverlay @JvmOverloads constructor(
                     setColor(Color.argb(150, 14, 18, 24))
                     setStroke((1f * density).toInt(), Color.argb(160, 255, 210, 122))
                 }
-                setOnClickListener { onPcPulse?.invoke("START", 120) }
+                setOnClickListener {
+                    onPcPulse?.invoke("START", 120)
+                    // Ao pausar cutscene no touch, mostra imediatamente o D-pad + A/B compactos
+                    // e libera toque/swipe na tela para navegar ate "Pular" (Skip) sem depender
+                    // apenas do flag nativo de pausa.
+                    cutsceneMenuOverride = !cutsceneMenuOverride
+                    if (cutsceneMenuOverride) {
+                        inBattle = false
+                        onMap = false
+                        view?.let { v ->
+                            v.releaseAll()
+                            v.layout = currentLayout()
+                        }
+                    }
+                    updateVisibility()
+                }
                 visibility = View.GONE
             }
             cutsceneBar = cs
@@ -750,7 +767,7 @@ class GameOverlay @JvmOverloads constructor(
         }
         val show = if (pcMode) {
             when (pcUiMode) {
-                1 -> false  // Cutscene: esconde controles de combate/menu
+                1 -> baseShow && cutsceneMenuOverride  // Cutscene: esconde controles, mas mostra D-pad + A/B ao pausar pelo START
                 0 -> baseShow && (onMap || com.dfdx047.zandatsu.pc.PcGame.compactMenuControls(activity))
                 else -> baseShow
             }
