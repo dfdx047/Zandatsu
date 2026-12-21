@@ -103,6 +103,9 @@ object GameLib {
     @JvmStatic
     private external fun nativeReadAchievements(path: String, langId: Int): String?
 
+    @JvmStatic
+    private external fun nativeExtractAchievementIcons(xexPath: String, outDir: String): Int
+
     /** Le a tabela XDBF de conquistas do default.xex instalado (devolve JSON ou null). */
     @JvmStatic
     fun readAchievementsJson(xex: File, langId: Int): String? {
@@ -112,6 +115,19 @@ object GameLib {
             nativeReadAchievements(xex.absolutePath, langId)
         } catch (_: Throwable) {
             null
+        }
+    }
+
+    /** Extrai os icones PNG XDBF das conquistas do default.xex do jogador para [outDir]. */
+    @JvmStatic
+    fun extractAchievementIcons(xex: File, outDir: File): Int {
+        if (!xex.isFile) return 0
+        outDir.mkdirs()
+        return try {
+            System.loadLibrary("main")
+            nativeExtractAchievementIcons(xex.absolutePath, outDir.absolutePath)
+        } catch (_: Throwable) {
+            0
         }
     }
 

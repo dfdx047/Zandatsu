@@ -192,6 +192,16 @@ object NativeGameState {
         }
     }
 
+    /** Drena a fila de conquistas desbloqueadas na sessao atual (JSON array ou ""). */
+    fun pollAchievementsJson(): String {
+        if (!available) return ""
+        return try {
+            nativePollAchievements()
+        } catch (_: UnsatisfiedLinkError) {
+            ""
+        }
+    }
+
     /** Solta a pausa sem condicoes (ao fechar o jogo). */
     fun forceResume() {
         if (!available) return
@@ -213,6 +223,7 @@ object NativeGameState {
     @JvmStatic private external fun nativeSetVolume(percent: Int)
     @JvmStatic private external fun nativeFrames(): Long
     @JvmStatic private external fun nativeGpuReset(): String
+    @JvmStatic private external fun nativePollAchievements(): String
     @JvmStatic private external fun nativeGpuStats(): LongArray
     @JvmStatic private external fun nativeFrameRefreshes(): Int
     @JvmStatic private external fun nativeSetSkipPs(hashes: String)

@@ -9,6 +9,7 @@ import java.util.Locale
 
 data class AchievementItem(
     val id: Int,
+    val imageId: Int,
     val label: String,
     val description: String,
     val unachieved: String,
@@ -16,6 +17,7 @@ data class AchievementItem(
     val flags: Int,
     val unlocked: Boolean,
     val unlockedAtMs: Long?,
+    val iconFile: File? = null,
 ) {
     /** Xbox 360 XACHIEVEMENT_DETAILS_SHOWUNACHIEVED (bit 3 = 0x8): quando ausente, e uma conquista secreta. */
     val isSecret: Boolean get() = (flags and 0x00000008) == 0
@@ -39,16 +41,26 @@ data class AchievementsSummary(
     val unlockedCount: Int get() = items.count { it.unlocked }
     val totalScore: Int get() = items.sumOf { it.gamerscore }
     val unlockedScore: Int get() = items.filter { it.unlocked }.sumOf { it.gamerscore }
+    val percent: Int get() = if (totalCount == 0) 0 else (unlockedCount * 100) / totalCount
 }
 
 /**
- * Conquistas (issue #91): le os metadados XDBF diretamente do default.xex do jogador (via libmain.so, com cache em
- * cacheDir para abrir instantaneamente) e junta o estado desbloqueado gravado pelo runtime em
- * `<appDir>/mgr/achievements/4B4E080A.toml`. Nenhuma string do jogo fica embutida no APK.
+ * Conquistas (issue #91 + v1.5):
+ * - Le os metadados e icones PNG XDBF diretamente do default.xex do jogador (via libmain.so, com cache em cacheDir).
+ * - Sincroniza o estado desbloqueado gravado pelo runtime 360 e pela versao de PC em
+ *   `<appDir>/mgr/achievements/4B4E080A.toml` (sobrevive a `adb install -r`).
  */
 object AchievementsRepo {
     private const val TITLE_ID = "4B4E080A"
     private const val FILETIME_EPOCH_DIFF = 116444736000000000L
+
+    private fun iconsDir(): File = File(AppPaths.cacheDir, "ach_icons")
+
+    fun iconFileFor(imageId: Int): File? {
+        if (imageId <= 0) return null
+        val f = File(iconsDir(), "$imageId.png")
+        return if (f.isFile) f else null
+    }
 
     private fun xLanguageForLocale(context: Context): Int {
         val lang = try {
@@ -72,14 +84,29 @@ object AchievementsRepo {
         }
     }
 
+    private fun ensureIconsExtracted(xex: File) {
+        val dir = iconsDir()
+        val stamp = File(dir, ".stamp_${xex.length()}_${xex.lastModified()}")
+        if (stamp.isFile) return
+        val count = GameLib.extractAchievementIcons(xex, dir)
+        if (count > 0) {
+            runCatching {
+                dir.listFiles { _, n -> n.startsWith(".stamp_") }?.forEach { it.delete() }
+                stamp.writeText(count.toString())
+            }
+        }
+    }
+
     private fun loadMetadataJson(context: Context, xex: File): String? {
         val langId = xLanguageForLocale(context)
-        val cacheName = "achievements_${langId}_${xex.length()}_${xex.lastModified()}.json"
+        val cacheName = "achievements_v2_${langId}_${xex.length()}_${xex.lastModified()}.json"
         val cacheFile = File(AppPaths.cacheDir, cacheName)
         if (cacheFile.isFile && cacheFile.length() > 2) {
+            ensureIconsExtracted(xex)
             runCatching { return cacheFile.readText() }
         }
         val json = GameLib.readAchievementsJson(xex, langId) ?: return null
+        ensureIconsExtracted(xex)
         if (json.length > 2) {
             runCatching {
                 AppPaths.cacheDir.listFiles { _, name -> name.startsWith("achievements_") && name.endsWith(".json") }
@@ -90,9 +117,33 @@ object AchievementsRepo {
         return json
     }
 
-    private fun loadUnlockedMap(): Map<Int, Long> {
+    fun unlockFile(): File = File(AppPaths.appDir, "mgr/achievements/$TITLE_ID.toml")
+
+    /** Grava imediatamente um desbloqueio (usado pela versao de PC ou sincronizacao local) sem perder os existentes. */
+    fun recordUnlock(id: Int, unlockedAtMs: Long = System.currentTimeMillis()): Boolean {
+        if (id <= 0) return false
+        val current = loadUnlockedMap().toMutableMap()
+        if (current.containsKey(id)) return false
+        current[id] = unlockedAtMs
+        val target = unlockFile()
+        target.parentFile?.mkdirs()
+        val sb = StringBuilder("# Achievement unlock state - managed by Zandatsu\n\n")
+        for ((aid, ms) in current) {
+            val ft = if (ms > 0L) ms * 10_000L + FILETIME_EPOCH_DIFF else System.currentTimeMillis() * 10_000L + FILETIME_EPOCH_DIFF
+            sb.append("[unlocked.").append(aid).append("]\nfiletime = ").append(ft).append("\n\n")
+        }
+        val tmp = File(target.parentFile, target.name + ".tmp")
+        tmp.writeText(sb.toString())
+        if (!tmp.renameTo(target)) {
+            target.writeText(sb.toString())
+            tmp.delete()
+        }
+        return true
+    }
+
+    fun loadUnlockedMap(): Map<Int, Long> {
         val candidates = listOf(
-            File(AppPaths.appDir, "mgr/achievements/$TITLE_ID.toml"),
+            unlockFile(),
             File(AppPaths.gameDir, "achievements/$TITLE_ID.toml"),
             File(AppPaths.appDir, "achievements/$TITLE_ID.toml"),
         )
@@ -108,7 +159,6 @@ object AchievementsRepo {
                     val ms = if (ft > FILETIME_EPOCH_DIFF) (ft - FILETIME_EPOCH_DIFF) / 10_000L else 0L
                     out[id] = maxOf(out[id] ?: 0L, ms)
                 } else if (k == "unlocked" && v is TomlLite.Value.Raw) {
-                    // Formato legado: unlocked = [1, 2, 3]
                     Regex("\\d+").findAll(v.v).forEach { m ->
                         m.value.toIntOrNull()?.let { id -> out.putIfAbsent(id, 0L) }
                     }
@@ -129,10 +179,12 @@ object AchievementsRepo {
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
                 val id = o.optInt("id", 0)
+                val imageId = o.optInt("imageId", 0)
                 val isUnlocked = unlocked.containsKey(id)
                 val ms = unlocked[id]?.takeIf { it > 0L }
                 list += AchievementItem(
                     id = id,
+                    imageId = imageId,
                     label = o.optString("label", "#$id").ifBlank { "#$id" },
                     description = o.optString("desc", ""),
                     unachieved = o.optString("unachieved", ""),
@@ -140,6 +192,7 @@ object AchievementsRepo {
                     flags = o.optInt("flags", 0),
                     unlocked = isUnlocked,
                     unlockedAtMs = ms,
+                    iconFile = iconFileFor(imageId),
                 )
             }
         }

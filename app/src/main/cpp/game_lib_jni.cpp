@@ -221,13 +221,14 @@ Java_com_dfdx047_zandatsu_data_GameLib_nativeReadAchievements(JNIEnv* env, jclas
     const uint16_t label_id = Be16(e + 0x02);
     const uint16_t desc_id = Be16(e + 0x04);
     const uint16_t unach_id = Be16(e + 0x06);
+    const uint32_t image_id = Be32(e + 0x08);
     const uint16_t score = Be16(e + 0x0C);
     const uint32_t flags = Be32(e + 0x10);
     if (!first) json.push_back(',');
     first = false;
-    char head[64];
-    std::snprintf(head, sizeof(head), "{\"id\":%u,\"score\":%u,\"flags\":%u,\"label\":", unsigned(id), unsigned(score),
-                  unsigned(flags));
+    char head[96];
+    std::snprintf(head, sizeof(head), "{\"id\":%u,\"imageId\":%u,\"score\":%u,\"flags\":%u,\"label\":",
+                  unsigned(id), unsigned(image_id), unsigned(score), unsigned(flags));
     json += head;
     AppendJsonString(json, str(label_id));
     json += ",\"desc\":";
@@ -238,4 +239,47 @@ Java_com_dfdx047_zandatsu_data_GameLib_nativeReadAchievements(JNIEnv* env, jclas
   }
   json.push_back(']');
   return env->NewStringUTF(json.c_str());
+}
+
+// Extrai os icones PNG das conquistas (secao XDBF 0x0002) diretamente do default.xex do jogador para out_dir/<imageId>.png.
+extern "C" JNIEXPORT jint JNICALL
+Java_com_dfdx047_zandatsu_data_GameLib_nativeExtractAchievementIcons(JNIEnv* env, jclass, jstring xex_path,
+                                                                     jstring out_dir) {
+  const char* p = env->GetStringUTFChars(xex_path, nullptr);
+  const char* d = env->GetStringUTFChars(out_dir, nullptr);
+  std::string dir(d);
+  std::vector<uint8_t> xex;
+  const bool ok = ReadFileAll(p, xex);
+  env->ReleaseStringUTFChars(xex_path, p);
+  env->ReleaseStringUTFChars(out_dir, d);
+  if (!ok) return 0;
+
+  const auto img = zandatsu::ReadXexImage(xex.data(), xex.size());
+  if (!img.error.empty() || img.pe.empty()) return 0;
+
+  const Slice xdbf = FindXdbf(xex, img.pe);
+  if (!xdbf.data) return 0;
+
+  const Slice xach = FindXdbfEntry(xdbf, 0x0001, 0x58414348ull);
+  if (!xach.data || xach.size < 14 || std::memcmp(xach.data, "XACH", 4) != 0) return 0;
+
+  const uint16_t count = Be16(xach.data + 12);
+  int written = 0;
+  size_t pos = 14;
+  for (uint16_t i = 0; i < count && pos + 0x24 <= xach.size; ++i, pos += 0x24) {
+    const uint32_t image_id = Be32(xach.data + pos + 0x08);
+    if (!image_id) continue;
+    const Slice png = FindXdbfEntry(xdbf, 0x0002, uint64_t(image_id));
+    if (!png.data || png.size < 8) continue;
+    // Verifica assinatura PNG (\x89PNG)
+    if (png.data[0] != 0x89 || png.data[1] != 'P' || png.data[2] != 'N' || png.data[3] != 'G') continue;
+    char fname[64];
+    std::snprintf(fname, sizeof(fname), "/%u.png", unsigned(image_id));
+    std::string full = dir + fname;
+    if (FILE* f = std::fopen(full.c_str(), "wb")) {
+      if (std::fwrite(png.data, 1, png.size, f) == png.size) ++written;
+      std::fclose(f);
+    }
+  }
+  return written;
 }

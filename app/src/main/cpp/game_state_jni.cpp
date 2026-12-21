@@ -15,6 +15,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <cstdio>
+#include <deque>
 #include <mutex>
 #include <string>
 
@@ -26,6 +27,8 @@
 #include <rex/memory.h>
 #include <rex/perf/frame_rate.h>
 #include <rex/runtime.h>
+#include <rex/system/achievement_manager.h>
+#include <rex/system/kernel_state.h>
 #include <rex/ui/overlay/quick_menu.h>
 
 // android_hooks.cpp: pausa do jogo no VdSwap.
@@ -303,4 +306,106 @@ extern "C" const char* rex_swordman_gpu_reset_reason();
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_dfdx047_zandatsu_game_NativeGameState_nativeGpuReset(JNIEnv* env, jclass) {
   return env->NewStringUTF(rex_swordman_gpu_reset_reason());
+}
+
+// ---------------------------------------------------------------------------
+// Conquistas in-game (v1.5): recebe notificacoes do AchievementManager e entrega
+// em fila JSON para o GameOverlay exibir o banner animado + efeito sonoro.
+// ---------------------------------------------------------------------------
+namespace {
+
+struct PendingAchievement {
+  uint32_t id = 0;
+  uint32_t image_id = 0;
+  uint32_t gamerscore = 0;
+  uint64_t unlocked_ms = 0;
+  std::string label;
+  std::string description;
+};
+
+std::mutex g_ach_mu;
+std::deque<PendingAchievement> g_ach_queue;
+rex::system::AchievementListenerHandle g_ach_handle = 0;
+
+void AppendAchJsonStr(std::string& dst, const std::string& src) {
+  dst.push_back('"');
+  for (unsigned char c : src) {
+    switch (c) {
+      case '"': dst += "\\\""; break;
+      case '\\': dst += "\\\\"; break;
+      case '\n': dst += "\\n"; break;
+      case '\r': dst += "\\r"; break;
+      case '\t': dst += "\\t"; break;
+      default:
+        if (c < 0x20) {
+          char hex[8];
+          std::snprintf(hex, sizeof(hex), "\\u%04x", unsigned(c));
+          dst += hex;
+        } else {
+          dst.push_back(char(c));
+        }
+        break;
+    }
+  }
+  dst.push_back('"');
+}
+
+}  // namespace
+
+void SwordManRegisterAchievementListener() {
+  auto* ks = REX_KERNEL_STATE();
+  if (!ks) return;
+  auto& mgr = ks->achievements();
+  std::lock_guard<std::mutex> lock(g_ach_mu);
+  if (g_ach_handle != 0) {
+    mgr.UnregisterCallback(g_ach_handle);
+    g_ach_handle = 0;
+  }
+  g_ach_handle = mgr.RegisterNotificationCallback([](const rex::system::AchievementEvent& ev) {
+    constexpr uint64_t kEpochDiff = 116444736000000000ULL;
+    const uint64_t ms =
+        ev.unlocked_at_filetime > kEpochDiff ? (ev.unlocked_at_filetime - kEpochDiff) / 10000ULL : 0ULL;
+    PendingAchievement item;
+    item.id = ev.achievement.id;
+    item.image_id = ev.achievement.image_id;
+    item.gamerscore = ev.achievement.gamerscore;
+    item.unlocked_ms = ms;
+    item.label = ev.achievement.label;
+    item.description = ev.achievement.description;
+    {
+      std::lock_guard<std::mutex> q_lock(g_ach_mu);
+      g_ach_queue.push_back(std::move(item));
+    }
+    REXLOG_INFO("swordman: conquista desbloqueada #{} ({}G): {}", ev.achievement.id, ev.achievement.gamerscore,
+                ev.achievement.label);
+  });
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_dfdx047_zandatsu_game_NativeGameState_nativePollAchievements(JNIEnv* env, jclass) {
+  std::deque<PendingAchievement> batch;
+  {
+    std::lock_guard<std::mutex> lock(g_ach_mu);
+    if (g_ach_queue.empty()) return env->NewStringUTF("");
+    batch.swap(g_ach_queue);
+  }
+  std::string json;
+  json.reserve(batch.size() * 160 + 8);
+  json.push_back('[');
+  bool first = true;
+  for (const auto& item : batch) {
+    if (!first) json.push_back(',');
+    first = false;
+    char head[128];
+    std::snprintf(head, sizeof(head), "{\"id\":%u,\"imageId\":%u,\"score\":%u,\"unlockedMs\":%llu,\"label\":",
+                  unsigned(item.id), unsigned(item.image_id), unsigned(item.gamerscore),
+                  static_cast<unsigned long long>(item.unlocked_ms));
+    json += head;
+    AppendAchJsonStr(json, item.label);
+    json += ",\"desc\":";
+    AppendAchJsonStr(json, item.description);
+    json.push_back('}');
+  }
+  json.push_back(']');
+  return env->NewStringUTF(json.c_str());
 }

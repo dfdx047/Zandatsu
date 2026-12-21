@@ -31,6 +31,7 @@ void SwordManStartAudioPlacement();
 #endif
 
 void SwordManInstallImportedDlc();  // src/mgr_dlc.cpp
+void SwordManRegisterAchievementListener();  // app/src/main/cpp/game_state_jni.cpp
 
 class MgrApp : public rex::ReXApp {
  public:
@@ -138,8 +139,11 @@ class MgrApp : public rex::ReXApp {
   // void OnPostInitLogging() override {}
   // void OnLoadXexImage(std::string& xex_image) override {}
   // void OnPostLoadXexImage() override {}
-  // Zandatsu (12/11): DLC importados pela launcher (<pasta do app>/dlc/, src/mgr_dlc.cpp), antes do jogo arrancar.
-  void OnPostSetup() override { SwordManInstallImportedDlc(); }
+  // Zandatsu (12/11 + v1.5): instala DLCs importados e registra listener de conquistas in-game.
+  void OnPostSetup() override {
+    SwordManInstallImportedDlc();
+    SwordManRegisterAchievementListener();
+  }
   // void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {}
   // std::unique_ptr<rex::ui::ImGuiDialog> CreateAchievementsOverlay() override;
   // std::unique_ptr<rex::ui::AchievementNotificationDialog>
