@@ -1,4 +1,6 @@
-# Fase 4 — Versão de PC Integrada ao Zandatsu, Profiling Real e Otimizações (Adreno + Mali)
+# Fase 4 — Versão de PC Integrada ao Zandatsu (Experimental), Profiling Real e Otimizações (Adreno + Mali)
+
+> ⚠️ **AVISO — VERSÃO DE PC TOTALMENTE EXPERIMENTAL:** a aba **Versão PC** no Zandatsu v1.5 é **100% experimental**. Embora já rode jogável a ~56–60 FPS em Adreno e Mali, ainda está em desenvolvimento ativo e pode apresentar falhas visuais ou de compatibilidade em determinados dispositivos/drivers (por exemplo, céu escuro/preto em GPUs Mali-G615 como o POCO X6 Pro). Para a experiência principal estável, continue usando a versão **Xbox 360**.
 
 **Versão:** Zandatsu v1.5 (`versionCode = 9`)  
 **Data:** 2026-12-21  
@@ -87,10 +89,12 @@ Capturamos um Chrome trace de 1 segundo em combate 60 FPS (`/home/dfdx047/Androi
 ### 3.4 Medição Real no POCO X6 Pro (Dimensity 8300-Ultra / Mali-G615 MC6, Driver do Sistema)
 
 #### Correções específicas para GPUs Mali / Dimensity (v1.5)
-- **Corrupção gráfica + `VK_ERROR_DEVICE_LOST` eliminados:** `MGR_DXVK_FP16=0` (desativa `RelaxedPrecision` FP16 forçado em fragment shaders do DXVK 1.9.2b que corrompia sombras/HDR/iluminação em Mali Valhall) e `MGR_DXVK_FRAG_BARRIER=0` (preserva `VERTEX_SHADER_BIT` nas barreiras de render target exigidas pelo tiler Mali), ativados automaticamente quando `!DriverRepository.isAdreno()`.
-- **Perfil `dxvk_mgr.conf` dedicado a Mali (`MGR_GPU_MALI=1`):** `floatEmulation=Auto`, `strictPow=True`, `invariantPosition=True`, `strictConstantCopies=False`, `deferSurfaceCreation=True`, `samplerAnisotropy=0` (evita multiplicação de banda em texturas DXT decodificadas para RGBA8 na CPU) e `maxFrameLatency=3`.
+- **Corrupção gráfica + `VK_ERROR_DEVICE_LOST` eliminados:** `MGR_DXVK_FP16=0` (desativa `RelaxedPrecision` FP16 forçado em fragment shaders do DXVK 1.9.2b que corrompia sombras/HDR/iluminação em Mali Valhall), `MGR_DXVK_FRAG_BARRIER=0` (preserva `VERTEX_SHADER_BIT` nas barreiras de render target exigidas pelo tiler Mali) e `MGR_DXVK_DESC_CACHE=0` (evita reuso inválido de descriptor sets), ativados automaticamente quando `!DriverRepository.isAdreno()`.
+- **Perfil `dxvk_mgr.conf` dedicado a Mali (`MGR_GPU_MALI=1`):** `floatEmulation=True`, `strictPow=True`, `invariantPosition=True`, `forceSamplerTypeSpecConstants=True`, `strictConstantCopies=False`, `deferSurfaceCreation=True`, `samplerAnisotropy=0` e `maxFrameLatency=3`, com guarda de filtro `VK_FILTER_NEAREST` em formatos sem `SAMPLED_IMAGE_FILTER_LINEAR_BIT` e proteção de `COLOR_ATTACHMENT_BLEND_BIT` no DXVK 1.9.2b.
 - **ADPF multi-thread (`MGR_ADPF_ALL=1` + filtro de TIDs vivas via `tgkill`):** evita rejeição de `APerformanceHint_setThreads` por threads guest encerradas (`ADPF session threads: 18 (ok, r=0)`), sustentando os núcleos BIG no Dimensity 8300-Ultra.
+- **Botão "Importar pasta" na aba Versão PC:** seletor nativo do Android (SAF) com busca recursiva por `METAL GEAR RISING REVENGEANCE.exe` para selecionar a pasta do jogo em 1 toque.
 - **Gatilhos LT/RT corrigidos (`mgr_android_main.cpp`):** eixo Z corrigido de `leftTrigger - rightTrigger` para `rightTrigger - leftTrigger`, garantindo **LT = Modo Lâmina / Zandatsu** e **RT = Corrida Ninja** tanto no toque quanto no controle físico.
+- **Problema conhecido (experimental em Mali-G615):** o shader de céu (`B0BC23AB780EBBFC`) ainda renderiza escuro/preto no driver Mali r44p1 do POCO X6 Pro (demais elementos 3D, Raiden, prédios, carros, sombras, combate e HUD funcionam a 56–59 FPS). Será corrigido em uma atualização futura.
 
 | Métrica (1280×720, Driver Mali do Sistema, Release v1.5) | Antes (Adreno defaults em Mali) | Depois (Perfil Mali + ADPF) |
 |---|---|---|

@@ -4,7 +4,7 @@
 **Data:** 2026-12-21  
 **Artefato Release Assinado:** [`APK/versao-jogavel/Zandatsu-v1.5.apk`](file:///home/dfdx047/AndroidStudioProjects/ProjectSwordMan/APK/versao-jogavel/Zandatsu-v1.5.apk)  
 **Tamanho:** `108 MB` (contém Xbox 360 dual-march ARMv8.2 + ARMv8.0 + Versão PC + DXVK universal Mali/Adreno)  
-**SHA-256:** `3fe2bf06dc95ed63ccf755ffce4045e7427f31cb94fa4cfe97369078a4271a51`  
+**SHA-256:** `4fbb52042bc705f286ee7fe378a453521c14b050aa2b042f2ce8fac0c7648341`  
 **Certificado de Assinatura:** `SHA-256: 1a7325cfc351e27b9edf2882ace9ae2f1891989834de506e545c1f1a3fa9f532` (**idêntico ao `Zandatsu-v1.4.1.apk`**)
 
 ---
@@ -56,11 +56,11 @@ Testado ponta a ponta em **ambos** os dispositivos reais da bancada:
 - [x] Versão PC validada em **Adreno 650 / Turnip** (59,8–60,0 FPS) e **Mali-G615 MC6 / Sistema** (57,4–59,8 FPS)
 - [x] Arquivos temporários (`cvars.txt`, `mgr_env.txt`, `ui.xml`, `/sdcard/MGRPC` no RP5) limpos dos dispositivos
 - [x] `.recomp.json` adicionado na raiz (`#158`)
-- [x] **Nenhum `git push`**, **nenhuma GitHub Release publicada** e **nenhum comentário postado automaticamente nas issues**
+- [x] `git push origin main` e publicação da GitHub Release `v1.5` com changelog trilíngue (PT-BR / EN / ES) e aviso explícito de que a Versão PC ainda é totalmente experimental (nenhum comentário postado automaticamente nas issues)
 
 ---
 
-## 5. Changelog Pronto para GitHub Release (PT-BR · EN · ES)
+## 5. Changelog Publicado na GitHub Release (PT-BR · EN · ES)
 
 ### 🇧🇷 Português (Brasil)
 
@@ -68,22 +68,28 @@ Testado ponta a ponta em **ambos** os dispositivos reais da bancada:
 # Zandatsu v1.5
 
 > **Atualização segura:** instale diretamente por cima da v1.4.1 sem desinstalar — seus saves, configurações, DLCs, conquistas e drivers são preservados automaticamente.
+>
+> ⚠️ **AVISO IMPORTANTE — VERSÃO DE PC TOTALMENTE EXPERIMENTAL:** a nova aba **Versão PC** ainda está em estágio **totalmente experimental**. Embora já seja jogável em diversos aparelhos, pode apresentar bugs gráficos (como o céu escuro/preto em GPUs Mali-G615, ex.: POCO X6 Pro), travamentos ou incompatibilidades dependendo do driver/GPU. Para a experiência principal e mais estável, utilize a versão **Xbox 360**.
 
 ### Novidades Principais
-- **Versão de PC (Steam) integrada ao Zandatsu:** nova aba **Versão PC** com detecção e verificação automática da build Steam compatível (`METAL GEAR RISING REVENGEANCE.exe`), todas as DLCs incluídas (**Jetstream Sam**, **Blade Wolf**, **Missões VR** e **Trajes**), sincronização bidirecional de `GraphicOption`, modo de janela (Tela cheia / Sem bordas / Janela), VSync, resoluções livres, FSR/CAS e suporte universal a **Adreno (Turnip/Sistema)** e **Mali (Sistema com decodificação DXT automática)**.
-- **Otimização de CPU na Versão PC (-20% CPU total):** sincronização lock-free de semáforos do job dispatcher e timer adaptativo reduziram o uso de CPU em combate 60 FPS de 228% para 182% no Snapdragon 865 e mantiveram ~58–60 FPS no Dimensity 8300-Ultra / Mali-G615 MC6.
+- **Versão de PC (Steam) integrada ao Zandatsu *(TOTALMENTE EXPERIMENTAL)*:** nova aba **Versão PC** com botão **Importar pasta** (seletor nativo com busca recursiva do executável), verificação automática da build Steam compatível (`METAL GEAR RISING REVENGEANCE.exe`), suporte às DLCs da versão PC (**Jetstream Sam**, **Blade Wolf**, **Missões VR** e **Trajes**), sincronização bidirecional de `GraphicOption`, modo de janela (Tela cheia / Sem bordas / Janela), VSync, resoluções livres, FSR/CAS e suporte a **Adreno (Turnip/Sistema)** e **Mali (Sistema com decodificação DXT na CPU e fallback automático de MSAA)**.
+- **Otimizações e correções na Versão PC *(Experimental)*:**
+  - **-20% de uso de CPU:** semáforos lock-free no job dispatcher e timer adaptativo reduziram o uso de CPU em combate 60 FPS de 228% para 182% no Snapdragon 865.
+  - **Perfil Mali dedicado + ADPF:** elimina corrupção pesada de iluminação/sombras e `VK_ERROR_DEVICE_LOST` no POCO X6 Pro (Dimensity 8300-Ultra / Mali-G615 MC6), alcançando ~56–59 FPS em 720p. *(Limitação conhecida: o céu ainda aparece escuro/preto em Mali-G615.)*
+  - **Áudio nas cutscenes `.usm` (XAudio2 → AAudio) + pular cutscenes sem tela preta:** mixagem real de áudio nas cutscenes de PC, correção de deadlock no `FlushSourceBuffers()` ao pular vídeos e controles touch (D-pad + A/B + toque/swipe) liberados ao pausar cutscenes.
+  - **Gatilhos `LT`/`RT` corrigidos no touchscreen e gamepad:** `LT` ativa o Modo Lâmina / Zandatsu e `RT` ativa a Corrida Ninja.
 - **Sistema completo de Conquistas in-game (360 + PC):** banner animado no topo (não rouba foco nem bloqueia controles), som sintetizado com toggles independentes e botão de teste, ícones oficiais extraídos do seu `default.xex` (XDBF), nova aba **Conquistas** no menu lateral in-game e hook `ISteamUserStats` na versão PC.
 - **DLCs aprimoradas no Xbox 360:** desbloqueio completo de licenças STFS (`license_mask`) e importação direta de arquivos `.zip` de DLC.
 - **Controles touch compactos e usabilidade:** controles discretos e compactos automaticamente nos menus (360 e PC), botão combinado **`Y+B`** para QTEs, sensibilidade de câmera até **400%**, tela alinhada ao topo no **modo retrato** (#171) e opção **Iniciar direto no jogo** (#169).
 - **Tradução 100% PT-BR / EN / ES + Idioma nativo no jogo:** 100% da interface traduzida e idioma aplicado automaticamente dentro do jogo tanto no Xbox 360 quanto no PC.
 
-### Correções de Bugs & Estabilidade
+### Correções de Bugs & Estabilidade (Xbox 360)
 - **Cutscenes `.usm` fluidas (#159, #162, #165, #170):** micro-spin automático durante decodificação CRI Mana elimina engasgos de FMV em Snapdragon 8 Gen 3 / 8 Elite e Dimensity.
 - **Áudio sem estalos (#157, #165):** removida a fixação rígida de threads Wwise em núcleos LITTLE subdimensionados.
 - **Crashes pós-cutscene (#166, #172):** guarda de kernel contra handles `XEvent`/`XObject` obsoletos nas transições de vídeo (R-03 Monsoon, `ev6050.usm`).
 - Adicionado `.recomp.json` na raiz do repositório (#158).
 
-**SHA-256 (`Zandatsu-v1.5.apk`):** `3fe2bf06dc95ed63ccf755ffce4045e7427f31cb94fa4cfe97369078a4271a51`
+**SHA-256 (`Zandatsu-v1.5.apk`):** `4fbb52042bc705f286ee7fe378a453521c14b050aa2b042f2ce8fac0c7648341`
 ```
 
 ---
@@ -94,22 +100,28 @@ Testado ponta a ponta em **ambos** os dispositivos reais da bancada:
 # Zandatsu v1.5
 
 > **In-place upgrade:** install directly over v1.4.1 without uninstalling — your saves, settings, DLCs, achievements, and drivers are preserved automatically.
+>
+> ⚠️ **IMPORTANT NOTICE — PC VERSION IS COMPLETELY EXPERIMENTAL:** the new **PC Version** tab is still **100% experimental**. While already playable on several devices, expect visual glitches (such as a dark/black sky on Mali-G615 GPUs like POCO X6 Pro), instability, or driver-specific quirks while development continues. For the main stable experience, keep using the **Xbox 360** version.
 
 ### Highlights
-- **Integrated Steam PC Version:** new **PC Version** tab featuring automatic Steam build verification (`METAL GEAR RISING REVENGEANCE.exe`), all DLCs natively included (**Jetstream Sam**, **Blade Wolf**, **VR Missions**, **Costumes**), bidirectional `GraphicOption` sync, window modes (Fullscreen / Borderless / Windowed), VSync, custom render resolutions, FSR/CAS, and universal GPU support across **Adreno (Turnip/System)** and **Mali (System driver with automatic CPU DXT fallback)**.
-- **PC Version CPU Optimization (-20% total CPU):** lock-free job-dispatcher semaphores and adaptive timer sleeping cut 60 FPS gameplay CPU load from 228% to 182% on Snapdragon 865 while running ~58–60 FPS on Dimensity 8300-Ultra / Mali-G615 MC6.
+- **Integrated Steam PC Version *(COMPLETELY EXPERIMENTAL)*:** new **PC Version** tab with one-tap **Import folder** picker (recursive `.exe` detection), automatic Steam build verification (`METAL GEAR RISING REVENGEANCE.exe`), PC DLCs included (**Jetstream Sam**, **Blade Wolf**, **VR Missions**, **Costumes**), bidirectional `GraphicOption` sync, window modes (Fullscreen / Borderless / Windowed), VSync, custom render resolutions, FSR/CAS, and support for **Adreno (Turnip/System)** and **Mali (System driver with CPU DXT fallback and automatic MSAA fallback)**.
+- **PC Version Optimizations & Fixes *(Experimental)*:**
+  - **-20% total CPU usage:** lock-free job-dispatcher semaphores and adaptive timer sleeping cut 60 FPS gameplay CPU load from 228% to 182% on Snapdragon 865.
+  - **Dedicated Mali profile + ADPF:** eliminates severe lighting/shadow corruption and `VK_ERROR_DEVICE_LOST` on POCO X6 Pro (Dimensity 8300-Ultra / Mali-G615 MC6), reaching ~56–59 FPS at 720p. *(Known issue: the sky currently renders dark/black on Mali-G615.)*
+  - **`.usm` cutscene audio (XAudio2 → AAudio) + black-screen skip fix:** real-time cutscene audio mixing, fixed CRI Mana `FlushSourceBuffers()` deadlock when skipping cutscenes, and compact touch menu controls + touch/swipe navigation when pausing cutscenes.
+  - **Fixed `LT`/`RT` trigger mapping:** `LT` enters Blade Mode / Zandatsu and `RT` activates Ninja Run on both touch and gamepad.
 - **Full In-Game Achievements System (360 + PC):** non-intrusive animated top banner, synthesized console-style chime with toggles & test button, official icons extracted from your own `default.xex` (XDBF), new in-game **Achievements** tab in the side menu, and `ISteamUserStats` hook for PC.
 - **Xbox 360 DLC Improvements:** full STFS license unlock (`license_mask`) and direct `.zip` DLC import.
 - **Compact Menu Controls & Touch QoL:** compact unobtrusive touch layout in menus (360 & PC), optional **`Y+B`** combo button for QTEs, touch camera sensitivity up to **400%**, top-aligned viewport in **portrait mode** (#171), and **Launch directly into game** option (#169).
 - **100% PT-BR / EN / ES Localization + Native In-Game Language:** complete UI parity and automatic in-game language selection on both 360 and PC.
 
-### Bug Fixes & Stability
+### Bug Fixes & Stability (Xbox 360)
 - **Smooth `.usm` FMV cutscenes (#159, #162, #165, #170):** automatic wait-spin during CRI Mana decoding fixes cutscene stuttering on Snapdragon 8 Gen 3 / 8 Elite and Dimensity SoCs.
 - **Cleaner audio (#157, #165):** stopped hard-pinning Wwise audio threads to weak LITTLE clusters.
 - **Post-cutscene crash fixes (#166, #172):** kernel guard for stale `XEvent`/`XObject` handles during FMV transitions (R-03 Monsoon, `ev6050.usm`).
 - Added `.recomp.json` manifest for recomp.board (#158).
 
-**SHA-256 (`Zandatsu-v1.5.apk`):** `3fe2bf06dc95ed63ccf755ffce4045e7427f31cb94fa4cfe97369078a4271a51`
+**SHA-256 (`Zandatsu-v1.5.apk`):** `4fbb52042bc705f286ee7fe378a453521c14b050aa2b042f2ce8fac0c7648341`
 ```
 
 ---
@@ -120,22 +132,28 @@ Testado ponta a ponta em **ambos** os dispositivos reais da bancada:
 # Zandatsu v1.5
 
 > **Actualización segura:** instala directamente encima de la v1.4.1 sin desinstalar — tus partidas guardadas, ajustes, DLCs, logros y drivers se conservan automáticamente.
+>
+> ⚠️ **AVISO IMPORTANTE — VERSIÓN DE PC TOTALMENTE EXPERIMENTAL:** la nueva pestaña **Versión PC** sigue siendo **100% experimental**. Aunque ya es jugable en varios dispositivos, puede presentar fallos gráficos (como el cielo oscuro/negro en GPUs Mali-G615 como POCO X6 Pro), cierres o incompatibilidades según el driver/GPU. Para la experiencia principal y estable, utiliza la versión de **Xbox 360**.
 
 ### Novedades Principales
-- **Versión de PC (Steam) integrada:** nueva pestaña **Versión PC** con verificación automática de la build de Steam (`METAL GEAR RISING REVENGEANCE.exe`), todos los DLCs incluidos (**Jetstream Sam**, **Blade Wolf**, **Misiones VR** y **Trajes**), sincronización bidireccional de `GraphicOption`, modo de ventana, VSync, resoluciones personalizadas, FSR/CAS y compatibilidad universal en **Adreno (Turnip/Sistema)** y **Mali (driver del sistema con decodificación DXT automática)**.
-- **Optimización de CPU en la Versión PC (-20% CPU total):** semáforos lock-free y temporizador adaptativo reducen el consumo de CPU en combate a 60 FPS de 228% a 182% en Snapdragon 865 y logran ~58–60 FPS en Dimensity 8300-Ultra / Mali-G615 MC6.
+- **Versión de PC (Steam) integrada *(TOTALMENTE EXPERIMENTAL)*:** nueva pestaña **Versión PC** con botón **Importar carpeta** (búsqueda recursiva del ejecutable), verificación automática de la build de Steam (`METAL GEAR RISING REVENGEANCE.exe`), DLCs de PC incluidos (**Jetstream Sam**, **Blade Wolf**, **Misiones VR** y **Trajes**), sincronización bidireccional de `GraphicOption`, modo de ventana, VSync, resoluciones personalizadas, FSR/CAS y compatibilidad en **Adreno (Turnip/Sistema)** y **Mali (driver del sistema con decodificación DXT en CPU y fallback automático de MSAA)**.
+- **Optimizaciones y correcciones en la Versión PC *(Experimental)*:**
+  - **-20% de uso de CPU:** semáforos lock-free y temporizador adaptativo reducen el consumo de CPU en combate a 60 FPS de 228% a 182% en Snapdragon 865.
+  - **Perfil dedicado para Mali + ADPF:** elimina la corrupción grave de sombras/iluminación y `VK_ERROR_DEVICE_LOST` en POCO X6 Pro (Dimensity 8300-Ultra / Mali-G615 MC6), logrando ~56–59 FPS en 720p. *(Error conocido: el cielo aún se ve oscuro/negro en Mali-G615.)*
+  - **Audio en cinemáticas `.usm` (XAudio2 → AAudio) + corrección al saltar cinemáticas:** mezcla de audio real en cinemáticas de PC, corrección del bloqueo en `FlushSourceBuffers()` (pantalla negra al saltar) y controles táctiles activos al pausar cinemáticas.
+  - **Gatillos `LT`/`RT` corregidos:** `LT` activa el Modo Espada / Zandatsu y `RT` activa Carrera Ninja tanto en pantalla táctil como en mando.
 - **Sistema completo de Logros in-game (360 + PC):** banner animado superior sin robar foco, sonido sintetizado con ajustes y botón de prueba, iconos oficiales extraídos de tu `default.xex` (XDBF), nueva pestaña **Logros** en el menú lateral y hook `ISteamUserStats` en PC.
 - **Mejoras de DLC en Xbox 360:** desbloqueo completo de licencias STFS e importación directa de archivos `.zip`.
 - **Controles táctiles compactos y mejoras QoL:** controles compactos en menús (360 y PC), botón combinado **`Y+B`** para QTEs, sensibilidad de cámara hasta **400%**, pantalla alineada arriba en **modo vertical** (#171) y opción **Iniciar directo en el juego** (#169).
 - **Traducción 100% PT-BR / EN / ES + Idioma nativo dentro del juego** en 360 y PC.
 
-### Correcciones y Estabilidad
+### Correcciones y Estabilidad (Xbox 360)
 - **Cinemáticas `.usm` fluidas (#159, #162, #165, #170)** en Snapdragon 8 Gen 3 / 8 Elite y Dimensity.
 - **Audio sin chasquidos (#157, #165)** al eliminar la fijación estricta de Wwise en núcleos LITTLE.
 - **Cierres tras cinemáticas corregidos (#166, #172)** (R-03 Monsoon, `ev6050.usm`).
 - Añadido `.recomp.json` en la raíz del repositorio (#158).
 
-**SHA-256 (`Zandatsu-v1.5.apk`):** `3fe2bf06dc95ed63ccf755ffce4045e7427f31cb94fa4cfe97369078a4271a51`
+**SHA-256 (`Zandatsu-v1.5.apk`):** `4fbb52042bc705f286ee7fe378a453521c14b050aa2b042f2ce8fac0c7648341`
 ```
 
 ---

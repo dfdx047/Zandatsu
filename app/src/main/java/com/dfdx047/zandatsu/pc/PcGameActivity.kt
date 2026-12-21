@@ -46,11 +46,12 @@ class PcGameActivity : NativeActivity() {
             Os.setenv("MGR_ADPF_ALL", "1", true)
             val isAdreno = DriverRepository.isAdreno()
             if (!isAdreno) {
-                // GPUs Mali/PowerVR: FP16 forcado em fragment shaders e remocao de barreiras de vertex
-                // causam corrupcao de sombras/HDR/z-fighting e VK_ERROR_DEVICE_LOST no tiler Mali.
+                // GPUs Mali/PowerVR: FP16 forcado em fragment shaders, remocao de barreiras de vertex
+                // e cache de descriptor sets causam corrupcao grafica e VK_ERROR_DEVICE_LOST no tiler Mali.
                 Os.setenv("MGR_GPU_MALI", "1", true)
                 Os.setenv("MGR_DXVK_FP16", "0", true)
                 Os.setenv("MGR_DXVK_FRAG_BARRIER", "0", true)
+                Os.setenv("MGR_DXVK_DESC_CACHE", "0", true)
             } else {
                 Os.setenv("MGR_GPU_MALI", "0", true)
             }
