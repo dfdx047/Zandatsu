@@ -40,9 +40,9 @@ Auditoria automatizada nos arquivos de recursos Android (`app/src/main/res/`):
 
 | Idioma | Arquivo | Total de Strings | Chaves Faltantes (vs. EN) | Cobertura |
 |---|---|---|---|---|
-| Inglês (base) | `values/strings.xml` | **630** | — | 100% |
-| Português (Brasil) | `values-pt/strings.xml` | **629** | `['app_name']` (`translatable="false"`) | **100% (629/629)** |
-| Espanhol | `values-es/strings.xml` | **629** | `['app_name']` (`translatable="false"`) | **100% (629/629)** |
+| Inglês (base) | `values/strings.xml` | **633** | — | 100% |
+| Português (Brasil) | `values-pt/strings.xml` | **632** | `['app_name']` (`translatable="false"`) | **100% (632/632)** |
+| Espanhol | `values-es/strings.xml` | **632** | `['app_name']` (`translatable="false"`) | **100% (632/632)** |
 
 Todas as telas novas da v1.5 — aba **Versão PC**, verificador de build Steam, sincronização `GraphicOption`, **Conquistas** (banner, som, teste, aba in-game), **Modo Retrato**, **Iniciar direto no jogo** e novos controles — estão 100% traduzidas e revisadas em PT-BR, EN e ES.
 

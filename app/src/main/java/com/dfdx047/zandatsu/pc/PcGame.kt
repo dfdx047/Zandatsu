@@ -317,6 +317,7 @@ object PcGame {
             "MGR/$EXE_NAME",
             "Games/MGR/$EXE_NAME",
             "Games/MGRPC/$EXE_NAME",
+            "Download/MGR/$EXE_NAME",
             "Download/MGRPC/$EXE_NAME",
             "Download/Metal gear rising revengeace/$EXE_NAME",
         )
@@ -325,6 +326,46 @@ object PcGame {
                 val f = File(root, sub)
                 if (f.isFile) return f.absolutePath
             }
+        }
+        return null
+    }
+
+    /** Converte a URI retornada pelo seletor de pastas do Android (SAF OpenDocumentTree) em caminho real. */
+    fun resolveTreeUriToDir(uri: android.net.Uri): File? {
+        val docId = runCatching { android.provider.DocumentsContract.getTreeDocumentId(uri) }.getOrNull() ?: return null
+        if (docId.startsWith("raw:")) return File(docId.removePrefix("raw:"))
+        val sep = docId.indexOf(':')
+        if (sep < 0) return null
+        val vol = docId.substring(0, sep)
+        val rel = docId.substring(sep + 1).trimStart('/')
+        return when {
+            vol.equals("primary", ignoreCase = true) -> {
+                val base = android.os.Environment.getExternalStorageDirectory()
+                if (rel.isEmpty()) base else File(base, rel)
+            }
+            vol.equals("home", ignoreCase = true) -> {
+                val base = File(android.os.Environment.getExternalStorageDirectory(), "Documents")
+                if (rel.isEmpty()) base else File(base, rel)
+            }
+            else -> {
+                val base = File("/storage", vol)
+                if (rel.isEmpty()) base else File(base, rel)
+            }
+        }
+    }
+
+    /** Procura METAL GEAR RISING REVENGEANCE.exe dentro da pasta escolhida (ou ate [maxDepth] subpastas). */
+    fun findExeInDir(dir: File, maxDepth: Int = 2): File? {
+        if (!dir.isDirectory) return null
+        val direct = File(dir, EXE_NAME)
+        if (direct.isFile) return direct
+        val children = dir.listFiles().orEmpty()
+        children.firstOrNull { it.isFile && it.name.equals(EXE_NAME, ignoreCase = true) }?.let { return it }
+        if (maxDepth <= 0) return null
+        for (sub in children) {
+            if (!sub.isDirectory) continue
+            if (sub.name.equals("GameData", ignoreCase = true) || sub.name.startsWith(".")) continue
+            findExeInDir(sub, maxDepth - 1)?.let { return it }
         }
         return null
     }

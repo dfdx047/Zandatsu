@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Computer
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PlayArrow
@@ -115,6 +118,22 @@ fun PcScreen(goTo: (LauncherTab) -> Unit = {}) {
     var allowUnverified by remember { mutableStateOf(PcGame.allowUnverified(c)) }
     var verification by remember { mutableStateOf<PcGame.ExeVerification?>(null) }
     var verifying by remember { mutableStateOf(false) }
+    var pickFeedback by remember { mutableStateOf<Pair<String, Level>?>(null) }
+
+    val pickedOkFmt = stringResource(R.string.pc_import_folder_ok)
+    val pickedNotFoundMsg = stringResource(R.string.pc_import_folder_not_found)
+    val pickFolderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val dir = PcGame.resolveTreeUriToDir(uri)
+        val foundExe = dir?.let { PcGame.findExeInDir(it, maxDepth = 2) }
+        if (foundExe != null) {
+            exe = foundExe.absolutePath
+            PcGame.setExePath(c, foundExe.absolutePath)
+            pickFeedback = String.format(pickedOkFmt, foundExe.parentFile?.name ?: foundExe.name) to Level.OK
+        } else {
+            pickFeedback = pickedNotFoundMsg to Level.WARN
+        }
+    }
 
     // Sincronizacao bidirecional: quando o jogador volta do jogo de PC para a launcher, reler GraphicOption do disco.
     DisposableEffect(lifecycleOwner, exe) {
@@ -288,15 +307,33 @@ fun PcScreen(goTo: (LauncherTab) -> Unit = {}) {
                     else -> Unit
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            pickFeedback?.let { (msg, lvl) ->
+                StatusLine(msg, lvl)
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilledTonalButton(onClick = { pickFolderLauncher.launch(null) }) {
+                    Icon(Icons.Filled.FolderOpen, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.pc_import_folder))
+                }
                 OutlinedButton(onClick = {
-                    PcGame.findExe()?.let { exe = it; PcGame.setExePath(c, it) }
+                    val detected = PcGame.findExe()
+                    if (detected != null) {
+                        exe = detected
+                        PcGame.setExePath(c, detected)
+                        pickFeedback = null
+                    } else {
+                        pickFeedback = pickedNotFoundMsg to Level.WARN
+                    }
                 }) {
                     Icon(Icons.Filled.VerifiedUser, null)
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.pc_auto_detect))
                 }
-                FilledTonalButton(onClick = { goTo(LauncherTab.CONTROLS) }) {
+                OutlinedButton(onClick = { goTo(LauncherTab.CONTROLS) }) {
                     Icon(Icons.Filled.Gamepad, null)
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.tab_controls))

@@ -610,6 +610,9 @@
     <string name="pc_dlcs_detected">DLCs listos: %1$s</string>
     <string name="pc_dlc_costumes_ok">Trajes</string>
     <string name="pc_auto_detect">Detectar</string>
+    <string name="pc_import_folder">Importar carpeta</string>
+    <string name="pc_import_folder_ok">Carpeta de la versión PC seleccionada: %1$s</string>
+    <string name="pc_import_folder_not_found">No se encontró METAL GEAR RISING REVENGEANCE.exe en la carpeta seleccionada.</string>
     <string name="pc_driver_title">Driver Vulkan</string>
     <string name="pc_driver_sub">Compartido con la pestaña Drivers (Turnip en Adreno, sistema en Mali)</string>
     <string name="pc_manage_drivers">Gestionar drivers</string>
