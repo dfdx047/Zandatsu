@@ -49,6 +49,7 @@ E/libc++abi: terminating due to uncaught exception of type dxvk::DxvkError
   - Ativa automaticamente o decodificador **`CPU DXT fallback`** já existente no `d3d9_bridge.cpp` em GPUs Mali;
   - Inclui **FSR 1.0 (EASU + RCAS)** e **CAS** em `present_fx.cpp`;
   - Funciona de forma universal em **Adreno (Turnip e Sistema)** e **Mali (Sistema)**.
+- **Correção adicional para MSAA em GPUs Mali (`d3d9_bridge.cpp`):** o Mali-G615 MC6 rejeita `MultiSampleType=2` (`Samples: 2`) em `X8R8G8B8` (`D3DERR_NOTAVAILABLE` `0x8876086a`), o que impedia o boot quando o usuário ativava MSAA 2× ou o preset *High (1080p)*. Adicionado fallback automático gracioso para `D3DMULTISAMPLE_NONE` em `CreateDevice`, `Reset`, `CreateRenderTarget` e `CreateDepthStencilSurface` (validado ao vivo no POCO X6 Pro com MSAA 2× ativo: fallback imediato + **59,7 FPS**).
 - *Resultado imediato no POCO X6 Pro:* de crash imediato no boot para **57,5–59,8 FPS** em 720p (4.201 chamadas D3D9/quadro, `bridge ~2,31–2,93 ms/frame`, temperatura da bateria **32,6 °C**)!
 
 ---
