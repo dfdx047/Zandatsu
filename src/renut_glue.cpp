@@ -533,14 +533,14 @@ void SwordManStartAudioPlacement() {
     CPU_SET(cpu, &little);
     list += (list.empty() ? "" : ",") + std::to_string(cpu);
   }
-  // Issues #82 (Dimensity 8100, 4x A78 + 4x A55) e #146 (POCO F7, all-big): prender AK::EventManager (45-50% de um
-  // nucleo) nos nucleos pequenos quando ha >= 4 nucleos grandes/medios causa picos de 40-66 ms e falhas de audio.
-  // So inclui AK:: nos pequenos em SoCs com poucos nucleos grandes (<= 3, ex. SD480/RG Cube).
-  const bool include_wwise = big_count <= 3;
-  if (!include_wwise) {
-    REXLOG_INFO("swordman: {} núcleos grandes disponíveis; AK::EventManager fica livre para evitar engasgos de áudio",
-                big_count);
-  }
+  // Issues #82 (Dimensity 8100), #146 (POCO F7), #157 (SD 732G) e #165 (SD 8 Elite):
+  // prender AK::EventManager (45-61% de um nucleo) nos nucleos LITTLE causa picos de 40-66 ms e
+  // dezenas de underruns/estalidos de audio tanto em SoCs com muitos big cores quanto em clusters
+  // LITTLE fracos (<= 1.9 GHz, ex. Kryo 470 Silver / Cortex-A55). Mantemos AK:: livre no escalonador
+  // e fixamos apenas as threads leves de audio (XMA Decoder / Audio Worker / SDLThread).
+  const bool include_wwise = false;
+  REXLOG_INFO("swordman: {} núcleos grandes disponíveis (LITTLE max {} MHz); AK::EventManager fica livre para evitar estalos de áudio",
+              big_count, lo / 1000);
   std::thread(AudioPlacementLoop, little, list, include_wwise).detach();
 }
 

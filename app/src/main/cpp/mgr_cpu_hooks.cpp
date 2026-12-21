@@ -73,7 +73,7 @@ namespace {
 // 13/52: sem isto, em serie, o jogo leu um ponteiro nulo + 0xD0 ao entrar na luta.
 struct WorkerR13 {
   std::atomic<uint32_t> entry{0};
-  uint64_t r13 = 0;
+  std::atomic<uint64_t> r13{0};
 };
 WorkerR13 g_worker_r13[64];
 
@@ -86,7 +86,9 @@ bool FindWorkerR13(uint32_t entry, uint64_t* r13) {
     }
     if (e == 0) return false;
     if (e == entry) {
-      *r13 = w.r13;
+      const uint64_t v = w.r13.load(std::memory_order_acquire);
+      if (!v) return false;
+      *r13 = v;
       return true;
     }
   }
@@ -95,8 +97,8 @@ bool FindWorkerR13(uint32_t entry, uint64_t* r13) {
 }  // namespace
 
 // O laco de cada worker (r3 = a sua entrada): fica com o r13 dele.
-// Zandatsu (Phase 5B): reserva o slot com sentinela 1 antes de gravar r13 (antes dois workers podiam
-// sobrescrever w.r13 em paralelo antes do CAS, causando leitura de ponteiro nulo + 0xD0).
+// Zandatsu (Phase 5B + v1.5 issue #172): reserva o slot com sentinela 1 antes de gravar r13 e sempre
+// atualiza w.r13 quando um worker e recriado no mesmo endereco de entrada (ex. apos cutscenes .usm).
 REX_HOOK_RAW(sub_828BF158) {
   const uint32_t entry = ctx.r3.u32;
   for (auto& w : g_worker_r13) {
@@ -105,15 +107,21 @@ REX_HOOK_RAW(sub_828BF158) {
       __asm__ volatile("yield");
       e = w.entry.load(std::memory_order_acquire);
     }
-    if (e == entry) break;
+    if (e == entry) {
+      w.r13.store(ctx.r13.u64, std::memory_order_release);
+      break;
+    }
     if (e != 0) continue;
     uint32_t expected = 0;
     if (w.entry.compare_exchange_strong(expected, 1u, std::memory_order_acq_rel)) {
-      w.r13 = ctx.r13.u64;
+      w.r13.store(ctx.r13.u64, std::memory_order_release);
       w.entry.store(entry, std::memory_order_release);
       break;
     }
-    if (expected == entry) break;
+    if (expected == entry) {
+      w.r13.store(ctx.r13.u64, std::memory_order_release);
+      break;
+    }
   }
   __imp__sub_828BF158(ctx, base);
 }
@@ -167,6 +175,7 @@ REX_HOOK_RAW(sub_828BE6C0) {
   for (int32_t i = 0; i < slices; ++i) {
     const uint32_t entry = entries + 24u * uint32_t(i);
     const uint32_t func = load(entry + 16);
+    if (!func) continue;
     ctx.r3.u64 = 0;
     ctx.r4.u64 = load(entry + 20);
     ctx.r13.u64 = i ? r13s[i] : r13;

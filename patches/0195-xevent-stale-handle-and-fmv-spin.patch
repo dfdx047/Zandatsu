@@ -1,0 +1,204 @@
+--- a/include/rex/system/xobject.h
++++ b/include/rex/system/xobject.h
+@@ -379,8 +379,16 @@
+ template <typename T>
+ object_ref<T> XObject::GetNativeObject(KernelState* kernel_state, void* native_ptr,
+                                        int32_t as_type) {
+-  return object_ref<T>(
+-      reinterpret_cast<T*>(GetNativeObject(kernel_state, native_ptr, as_type).release()));
++  auto obj = GetNativeObject(kernel_state, native_ptr, as_type);
++  if (!obj) {
++    return nullptr;
++  }
++  if constexpr (!std::is_same_v<T, XObject>) {
++    if (obj->type() != T::kObjectType) {
++      return nullptr;
++    }
++  }
++  return object_ref<T>(reinterpret_cast<T*>(obj.release()));
+ }
+ 
+ // Dragon Burst (0056): regista as threads do guest em espera de objetos do kernel
+--- a/src/system/xobject.cpp
++++ b/src/system/xobject.cpp
+@@ -481,14 +481,35 @@
+ 
+   if (header->wait_list_flink == kXObjSignature) {
+     // Already initialized.
+-    // TODO: assert if the type of the object != as_type
+     uint32_t handle = header->wait_list_blink;
+     auto object = kernel_state->object_table()->LookupObject<XObject>(handle);
+-
+-    // TODO(benvanik): assert nothing has been changed in the struct.
+-    return object;
+-  } else {
+-    // First use, create new.
++    // Zandatsu (0195, issue #166): guest memory (e.g. CRI Mana cutscene teardown) can be
++    // reused for a different kernel object while kXObjSignature/handle remains stale in the
++    // dispatch header. Verify the looked-up object still exists and matches as_type; if not,
++    // fall through and re-create a fresh native object instead of returning a wrong-type handle.
++    Type expected = Type::Undefined;
++    switch (as_type) {
++      case 0:
++      case 1:
++        expected = Type::Event;
++        break;
++      case 2:
++        expected = Type::Mutant;
++        break;
++      case 5:
++        expected = Type::Semaphore;
++        break;
++      default:
++        break;
++    }
++    if (object && (expected == Type::Undefined || object->type() == expected)) {
++      return object;
++    }
++    REXSYS_WARN("XObject::GetNativeObject: stale or mismatched handle {:08X} (as_type={}, got={}); reinitializing",
++                handle, as_type, object ? static_cast<int>(object->type()) : -1);
++  }
++  {
++    // First use (or stale handle recovery), create new.
+     // https://www.nirsoft.net/kernel_struct/vista/KOBJECTS.html
+     XObject* object = nullptr;
+     switch (as_type) {
+--- a/src/system/xevent.cpp
++++ b/src/system/xevent.cpp
+@@ -61,6 +61,10 @@
+     *out_type = manual_reset_ ? 0x00 : 0x01;
+   }
+   if (out_state) {
++    if (!event_) {
++      *out_state = 0;
++      return;
++    }
+     // Query the live host event, not the stale guest header
+     auto result = rex::thread::Wait(event_.get(), false, std::chrono::milliseconds(0));
+     if (result == rex::thread::WaitResult::kSuccess) {
+@@ -74,23 +78,35 @@
+ }
+ 
+ int32_t XEvent::Set(uint32_t priority_increment, bool wait) {
++  if (!event_) {
++    return 0;
++  }
+   Dbz3CountSignal();
+   event_->Set();
+   return 1;
+ }
+ 
+ int32_t XEvent::Pulse(uint32_t priority_increment, bool wait) {
++  if (!event_) {
++    return 0;
++  }
+   Dbz3CountSignal();
+   event_->Pulse();
+   return 1;
+ }
+ 
+ int32_t XEvent::Reset() {
++  if (!event_) {
++    return 0;
++  }
+   event_->Reset();
+   return 1;
+ }
+ 
+ void XEvent::Clear() {
++  if (!event_) {
++    return;
++  }
+   event_->Reset();
+ }
+ 
+--- a/src/core/threading_posix.cpp
++++ b/src/core/threading_posix.cpp
+@@ -48,6 +48,35 @@
+                      "Microssegundos de espera ativa (yield) antes de uma thread do jogo dormir num evento ou semaforo; "
+                      "0 = dorme logo (como antes)")
+     .range(0, 1000);
++// Zandatsu (0195, issues #159/#162/#165/#170): durante decodificacao FMV (CRI Mana .usm), as 3 threads
++// do decodificador trocam trabalho ~6400x/s. Sem spin curto, cada futex dorme (~17 us) e o DVFS reduz
++// o clock da CPU, causando travamentos de video e audio mesmo em SoCs topo de linha. Ativado apenas
++// enquanto um arquivo .usm esta sendo lido (zero custo de bateria durante gameplay normal).
++REXCVAR_DEFINE_INT32(swordman_fmv_wait_spin_us, 50, "SwordMan",
++                     "Microssegundos de espera ativa automatica durante decodificacao de videos FMV (.usm)")
++    .range(0, 1000);
++
++namespace rex::thread {
++namespace {
++std::atomic<int64_t> g_fmv_active_until_ns{0};
++}  // namespace
++
++void NotifyFmvActivity() {
++  const auto now_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++                          std::chrono::steady_clock::now().time_since_epoch())
++                          .count();
++  g_fmv_active_until_ns.store(now_ns + 2'500'000'000LL, std::memory_order_relaxed);
++}
++
++bool IsFmvActive() {
++  const int64_t until = g_fmv_active_until_ns.load(std::memory_order_relaxed);
++  if (until == 0) return false;
++  const auto now_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++                          std::chrono::steady_clock::now().time_since_epoch())
++                          .count();
++  return now_ns < until;
++}
++}  // namespace rex::thread
+ #include <rex/thread/timer_queue.h>
+ 
+ #include <sched.h>
+@@ -392,8 +421,11 @@
+     }
+     const auto start = std::chrono::steady_clock::now();
+     const auto deadline = forever ? std::chrono::steady_clock::time_point::max() : start + timeout;
+-    // Zandatsu (0189): spin curto (swordman_wait_spin_us) a ver se chega um sinal, antes de dormir.
+-    static const int32_t spin_us = REXCVAR_GET(swordman_wait_spin_us);
++    // Zandatsu (0189 + 0195): spin curto (swordman_wait_spin_us, ou automatico durante FMV .usm).
++    static const int32_t base_spin_us = REXCVAR_GET(swordman_wait_spin_us);
++    static const int32_t fmv_spin_us = REXCVAR_GET(swordman_fmv_wait_spin_us);
++    const int32_t spin_us =
++        (fmv_spin_us > base_spin_us && rex::thread::IsFmvActive()) ? fmv_spin_us : base_spin_us;
+     if (spin_us > 0) {
+       const uint32_t seen = epoch_.load(std::memory_order_acquire);
+       lock.unlock();
+--- a/src/kernel/xboxkrnl/xboxkrnl_io.cpp
++++ b/src/kernel/xboxkrnl/xboxkrnl_io.cpp
+@@ -82,6 +82,9 @@
+ namespace rex {
+ bool SwordmanBootFastForwardActive();
+ void SwordmanBootFastForwardEnd(const char* why);
++namespace thread {
++void NotifyFmvActivity();
++}  // namespace thread
+ }  // namespace rex
+ namespace rex::kernel::xboxkrnl {
+ 
+@@ -114,6 +117,9 @@
+     start = comma + 1;
+   }
+   REXKRNL_INFO("[movie] {} {}{}", call, path, skipped ? " -> saltado" : "");
++  if (!skipped && lower.size() > 4 && lower.compare(lower.size() - 4, 4, ".usm") == 0) {
++    rex::thread::NotifyFmvActivity();
++  }
+   return skipped;
+ }
+ 
+@@ -525,6 +531,15 @@
+       result = file->Read(buffer.guest_address(), buffer_length,
+                           byte_offset_ptr ? static_cast<uint64_t>(*byte_offset_ptr) : -1,
+                           &bytes_read, apc_context.guest_address());
++      if (bytes_read > 0 && file->entry()) {
++        const auto& nm = file->entry()->name();
++        if (nm.size() > 4 && nm[nm.size() - 4] == '.' &&
++            (nm[nm.size() - 3] == 'u' || nm[nm.size() - 3] == 'U') &&
++            (nm[nm.size() - 2] == 's' || nm[nm.size() - 2] == 'S') &&
++            (nm[nm.size() - 1] == 'm' || nm[nm.size() - 1] == 'M')) {
++          rex::thread::NotifyFmvActivity();
++        }
++      }
+       TraceRead(file_handle, trace_offset, buffer_length, result, bytes_read, !file->is_synchronous());
+       if (io_status_block) {
+         io_status_block->status = result;

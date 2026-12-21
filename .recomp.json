@@ -1,0 +1,21 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Metal Gear Rising: Revengeance",
+  "wikidata": "Q930345",
+  "system": "Xbox 360",
+  "type": "recomp",
+  "status": "playable",
+  "targets": ["Android"],
+  "toolchain": "Rexglue",
+  "approach": "Static recompilation of Xbox 360 PowerPC (ReXGlue + Renut native Vulkan renderer) and PC x86->ARM64 (DFDRecomp + DXVK Native) in a unified Android launcher",
+  "original": {
+    "region": "USA / Europe",
+    "revision": "Retail disc (Title ID 4B4E080A, Media ID 6CC18291)"
+  },
+  "maintainers": ["dfdx047"],
+  "links": [
+    "https://github.com/dfdx047/Zandatsu",
+    "https://discord.gg/nXSANX9V6k"
+  ],
+  "notes": "Playable start-to-finish on Android (Adreno/Turnip and Mali Vulkan 1.3+). Requires user-supplied game files."
+}

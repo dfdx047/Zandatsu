@@ -1,0 +1,79 @@
+Zandatsu (v1.5): desbloqueio completo da mascara de licenca para DLCs STFS (inclusive pacotes
+com license_flags == 0 e XamContentGetLicenseMask com mascara 0xFFFFFFFF por padrao).
+diff --git a/src/system/xam/content_manager.cpp b/src/system/xam/content_manager.cpp
+index ff71f87..4fb992a 100644
+--- a/src/system/xam/content_manager.cpp
++++ b/src/system/xam/content_manager.cpp
+@@ -61,23 +61,35 @@ ContentPackage::~ContentPackage() {
+ 
+ void ContentPackage::LoadPackageLicenseMask(const std::filesystem::path header_path) {
+   if (!std::filesystem::exists(header_path)) {
++    if (content_data_.content_type == XContentType::kMarketplaceContent) {
++      license_ = 0xFFFFFFFFu;
++    }
+     return;
+   }
+ 
+   auto file = rex::filesystem::OpenFile(header_path, "rb");
+   if (!file) {
++    if (content_data_.content_type == XContentType::kMarketplaceContent) {
++      license_ = 0xFFFFFFFFu;
++    }
+     return;
+   }
+ 
+   auto file_size = std::filesystem::file_size(header_path);
+   if (file_size < sizeof(XCONTENT_AGGREGATE_DATA) + sizeof(license_)) {
+     fclose(file);
++    if (content_data_.content_type == XContentType::kMarketplaceContent) {
++      license_ = 0xFFFFFFFFu;
++    }
+     return;
+   }
+ 
+   fseek(file, sizeof(XCONTENT_AGGREGATE_DATA), SEEK_SET);
+   fread(&license_, 1, sizeof(license_), file);
+   fclose(file);
++  if (license_ == 0 && content_data_.content_type == XContentType::kMarketplaceContent) {
++    license_ = 0xFFFFFFFFu;
++  }
+ }
+ 
+ ContentManager::ContentManager(KernelState* kernel_state, const std::filesystem::path& root_path)
+@@ -673,13 +685,23 @@ X_RESULT ContentManager::InstallContent(const std::filesystem::path& package_pat
+     }
+   }
+ 
+-  // Compute license mask from STFS header licenses
++  // Compute license mask from STFS header licenses.
++  // Zandatsu (0194): community-unlocked STFS DLC packages often have license_flags == 0
++  // with license_bits == 1 (or 0xFFFFFFFF); grant full license mask when flags are cleared.
+   uint32_t license_mask = 0;
+   for (size_t i = 0; i < 0x10; i++) {
+     if (device->header().header.licenses[i].license_flags) {
+       license_mask |= device->header().header.licenses[i].license_bits;
+     }
+   }
++  if (license_mask == 0) {
++    for (size_t i = 0; i < 0x10; i++) {
++      license_mask |= device->header().header.licenses[i].license_bits;
++    }
++  }
++  if (license_mask == 0) {
++    license_mask = 0xFFFFFFFFu;
++  }
+ 
+   // Write .header file
+   return WriteContentHeaderFile(0, content_data, license_mask);
+diff --git a/src/kernel/xam/xam_content.cpp b/src/kernel/xam/xam_content.cpp
+--- a/src/kernel/xam/xam_content.cpp
++++ b/src/kernel/xam/xam_content.cpp
+@@ -21,7 +21,7 @@
+ #include <rex/system/xenumerator.h>
+ #include <rex/system/xtypes.h>
+ 
+-REXCVAR_DEFINE_UINT32(license_mask, 0, "Kernel", "Set license mask for activated content");
++REXCVAR_DEFINE_UINT32(license_mask, 0xFFFFFFFFu, "Kernel", "Set license mask for activated content");
+ 
+ namespace rex {
+ namespace kernel {
