@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # zdiag_cli: as mesmas fontes da libzdiag.so (app/src/main/cpp/diag) num executavel para adb shell.
 # Ver README.md.
 cmake_minimum_required(VERSION 3.22)

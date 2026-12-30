@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Shaders do Renut (renderizador nativo do mgr-nx-deko), gerados no PC a partir do jogo do utilizador:
 #
 #   assets/media/data000.cpk -> cpk_shader_scan (contentores Xenos) -> XenosRecomp (RENUT_RECOMP) + DXC Linux

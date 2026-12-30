@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """Hang da GPU no Renut: snapshot do kgsl + anel da CPU (swordman_renut_gpu_markers_cpu) -> o draw pendurado.
 
     python3 hangmap.py <pasta com kgsl_snapshot.bin, dmesg_hang.txt e renut_gpu_hang.txt>

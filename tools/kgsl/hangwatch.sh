@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Apanha um hang da GPU que o kgsl recupera, com o anel da CPU do Renut, para o hangmap.py.
 #
 # Requisito: o jogo a correr com swordman_renut_gpu_markers = true e swordman_renut_gpu_markers_cpu = true.

@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Descodifica IBs de um snapshot do kgsl (a6xx): pacotes type4 (escrita de registos) e type7 (opcodes do adreno_pm4.xml).
 import os, re, struct, sys
 # XML dos registos do Mesa (src/freedreno/registers/adreno): MESA_XML=<pasta com adreno_pm4.xml e a6xx.xml>

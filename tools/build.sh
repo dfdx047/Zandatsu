@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Um comando so: atualiza, aplica os patches novos, refaz o codegen SO se for preciso,
 # compila o APK e instala nos aparelhos ligados.
 #

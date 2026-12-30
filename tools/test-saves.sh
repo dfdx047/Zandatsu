@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Saves de teste: o MGR só tem 3 slots e os do jogador não são para testes. "on" guarda a pasta SaveData do jogador
 # em SaveData.jogador e põe no lugar os 3 slots de teste (out/test_saves/, todos no autosave do início da primeira
 # luta; o slot 1 é o que o fight-bench, o fx-ab e o validate-run usam). "off" apaga a pasta de teste e devolve a do

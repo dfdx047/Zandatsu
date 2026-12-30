@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """Lê o perfil de CPU de um zip do teste de GPU (logs/prof_<variante>/, profiler.cpp) e diz para onde vai o tempo
 da thread principal do jogo: a correr, na fila à espera de núcleo, ou a dormir, e onde (pilhas simbolizadas).
 

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // Zandatsu - a GPU reinicia (hang ou falha) sem o jogo fechar (27/10).
 //
 // No RP5 com o Turnip MrPurple T19 o kgsl recupera de um hang ("GPU hang detected") e o submit seguinte do driver

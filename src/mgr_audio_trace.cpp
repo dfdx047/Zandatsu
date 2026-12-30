@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // O que o MGR pede ao Wwise, para o log (audio_trace, desligada por defeito; issues #3, #5: sons dos inimigos que
 // nunca tocam). Enderecos achados no codigo do jogo (Wwise 2012, bancos versao 72):
 //   0x825554A8  AK::SoundEngine::GetIDFromString(const char*)    nome -> ID (FNV-1 32 bits do nome em minusculas)

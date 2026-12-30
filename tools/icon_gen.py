@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """Gera o icone do Zandatsu (Pillow): uma lamina escura com o fio em brasa e as
 letras MGR em blocos largos e metalicos (como o logotipo antigo do Metal Gear), cortadas a
 meio por um golpe brilhante, com a metade de cima ligeiramente deslocada.

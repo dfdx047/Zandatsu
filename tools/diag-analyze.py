@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """Analisa zips de diagnóstico do Zandatsu (GPU test). Só biblioteca padrão.
 Os zips são não confiáveis: nada é extraído para o disco, tudo é lido em memória."""
 import argparse, csv, hashlib, json, sys, zipfile

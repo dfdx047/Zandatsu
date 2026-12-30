@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Copia o jogo (assets/default.xex e assets/media) para o aparelho por adb, na
 # pasta que o app le: /sdcard/Android/data/<pacote>/files/game.
 #

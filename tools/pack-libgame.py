@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """libgame.so -> assets/libgame.zdat (encriptado) + libgame.json. Chamado pelo CMake depois de ligar o libgame.so.
 
 A chave (AES-256-GCM) é o SHA-256 da imagem PE do default.xex (tools/xex-image, o mesmo src/xex_image.cpp do

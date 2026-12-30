@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Ferramentas do PC para os shaders do Renut (tools/renut-shaders.sh): XenosRecomp com RENUT_RECOMP e o leitor
 # de contentores do data000.cpk. Compiladas com o compilador do PC, nunca com o NDK.
 #

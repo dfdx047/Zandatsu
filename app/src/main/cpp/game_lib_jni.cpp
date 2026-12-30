@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // libmain.so: a imagem PE do default.xex do jogador para o GameLib.kt (a chave do libgame.so é o SHA-256 dela)
 // e a tabela XDBF de conquistas do próprio default.xex (issue #91).
 // Sem dependências do jogo nem do runtime: o launcher carrega-a só para isto.

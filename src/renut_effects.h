@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // Opções gráficas do MGR no Renut (menu Desempenho): sombras e brilho, ligados ou desligados ao vivo. Chamado pelo
 // Renut (patch renut/0016) na thread de render.
 //

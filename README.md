@@ -319,9 +319,18 @@ Lista completa: [CREDITS.md](CREDITS.md).
 - **Turnip / Mesa** (K11MCH1, Mr. Purple, StevenMXZ, ARMSX2) e/and/y [libadrenotools](https://github.com/bylaws/libadrenotools).
 - AMD FidelityFX FSR 1 / CAS, plume, XenosRecomp.
 
+## Como dar crédito · How to credit · Cómo dar crédito
+
+Se você fizer fork, redistribuir ou reutilizar código escrito por **DFD (dfdx047)** neste repositório:
+
+- Mantenha os arquivos [LICENSE](LICENSE), [NOTICE](NOTICE) e [CREDITS.md](CREDITS.md), além dos cabeçalhos de copyright/SPDX nos arquivos de autoria de **DFD (dfdx047)** e a atribuição na tela **Sobre** do aplicativo (termo adicional da **Seção 7(b)** da GPLv3, aplicável apenas à parte de autoria de DFD (dfdx047) — veja [NOTICE](NOTICE)).
+- Credite **DFD (dfdx047)** com link para [https://github.com/dfdx047/Zandatsu](https://github.com/dfdx047/Zandatsu) e preserve todos os créditos e licenças originais dos projetos de terceiros.
+
+If you fork, redistribute, or reuse code authored by **DFD (dfdx047)** from this repository, keep [LICENSE](LICENSE), [NOTICE](NOTICE), [CREDITS.md](CREDITS.md), the copyright/SPDX headers in files authored by **DFD (dfdx047)**, and the attribution in the **About** screen (GPLv3 **Section 7(b)** additional term for DFD (dfdx047)'s contributions only — see [NOTICE](NOTICE)), crediting **DFD (dfdx047)** ([https://github.com/dfdx047/Zandatsu](https://github.com/dfdx047/Zandatsu)) alongside all third-party projects.
+
 ## Licença · License · Licencia
 
-[GPL-3.0](LICENSE). O código-fonte é aberto / The source code is open / El código fuente es abierto.
+[GPL-3.0](LICENSE) (com termo adicional da Seção 7(b) em [NOTICE](NOTICE) apenas para a parte de DFD (dfdx047)). O código-fonte é aberto / The source code is open / El código fuente es abierto.
 Como compilar / How to build / Cómo compilar: [docs/BUILDING.md](docs/BUILDING.md) (pt-BR).
 
 Nenhum arquivo do jogo está incluído; é preciso ter o disco original. Sem ligação com a Konami.

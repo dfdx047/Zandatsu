@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Prepara external/rexglue-sdk: o SDK do Dragon Burst (fork do ReXGlue do Burst
 # Limit, commit fixado em tools/versions.env) com os submodulos que o build usa, e
 # aplica os patches de patches/ (tools/apply-sdk-patches.sh).

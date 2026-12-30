@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Uma resolucao do Renut posta a prova: 2 min de luta (tools/renut-fight.sh) e, se cair, a causa: o kernel (kgsl:
 # hang/fault da GPU, lowmemorykiller/oom), o lmkd (logcat) e a memoria livre do aparelho a cada 5 s.
 # Resultado em out/bench/res<altura>.txt (+ .log do jogo e fotos).

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // Zandatsu (12/11): DLC importados pelo jogador.
 //
 // Os DLC do MGR no 360 (Jetstream, Blade Wolf, VR Missions, trajes) são pacotes STFS ("LIVE") só com dados:

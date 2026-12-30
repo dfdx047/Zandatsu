@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """Gera a logo do Zandatsu para o README (SVG): "ZANDATSU" em letras angulosas desenhadas aqui (poligonos, sem fonte),
 cortadas por um golpe de lamina vermelho, com a metade de cima deslocada ao longo do corte. Original: nada da logo
 do Metal Gear nem arte da Konami.

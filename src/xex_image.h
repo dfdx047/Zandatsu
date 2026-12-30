@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // A imagem PE desencriptada e descomprimida de um default.xex (XEX2), sem o runtime: o mesmo código no aparelho
 // (libmain.so, JNI do import) e no PC (tools/xex-image, build de release). A chave do libgame.so é o SHA-256 dela.
 #pragma once
