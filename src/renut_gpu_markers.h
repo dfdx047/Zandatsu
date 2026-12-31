@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // Marcadores de GPU por draw no Renut (swordman_renut_gpu_markers, desligado por padrão), para encontrar o draw em
 // que a GPU pendura (VK_ERROR_DEVICE_LOST, "kgsl: GPU hang detected"). Chamados pelo Renut (patch renut/0014).
 //

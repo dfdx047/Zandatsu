@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // Renut (renderizador nativo de Direct3D do mgr-nx-deko) no SwordMan: a escolha no arranque e os hooks que o Renut
 // partilha com a cola do MGR deles (app/mgr_src/mgr_me_hooks.cpp). Compilado so com SM_RENUT (cmake/renut.cmake).
 //

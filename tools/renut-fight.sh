@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Uma corrida de luta no Renut com cvars dadas (no máximo ~4 min): cvars.txt com as cvars, slot 1 dos saves de teste
 # (tools/test-saves.sh), foto no título, no início da luta e no fim, $SECS s de luta a atacar (X/Y), GPU ms e fps de
 # jogo das janelas de 10 s do Renut que caem dentro da luta. Fotos em out/bench/<nome>_*.png.

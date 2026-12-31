@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Resume um logs/frame_dump_<N>.txt (swordman_renut_frame_dump) em passes: draws seguidos no mesmo alvo, com os
 # pixel shaders e as texturas lidas; clears (C) e resolves (R) entre eles. Uso: python3 tools/renut-frame-passes.py <ficheiro>
 import re, sys

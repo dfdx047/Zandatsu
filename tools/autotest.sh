@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Teste automatico nos aparelhos ligados por adb, todos em paralelo, e UM zip no fim.
 #
 # Uma vez por aparelho, grava o caminho do titulo ate ao gameplay (os botoes do comando):

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Importa uma .iso pelo launcher (botao "Importar .iso" e o seletor do Android, pela pesquisa) e mede o tempo pelo
 # app.log: da linha "[import] ISO:" ate "ISO importada" (ou o erro). O app tem de estar no ecra inicial com o botao.
 #

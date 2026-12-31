@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Teste de uma opção gráfica do Renut (no máximo ~5 min): arranca com a opção desligada (cvars.txt), foto no título,
 # carrega a luta (slot 1 dos saves de teste = cópia do slot 3 do jogador, tools/test-saves.sh), foto na luta e na pausa, 2 min de luta desligada,
 # a atacar (X/Y), troca ao vivo ("cvar nome=valor" do AutoPilot) e 2 min ligada. fps de jogo e GPU ms de cada estado saem das janelas

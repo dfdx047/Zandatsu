@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Renut: o renderizador nativo de Direct3D do mgr-nx-deko (reNut + plume, Vulkan), escolhido no arranque com
 # swordman_renderer = renut. O Xenia (plugin xenos) continua no mesmo APK e e o padrao. Plano: docs/RENUT_ANDROID.md.
 #

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // Widescreen do MGR no Renut (swordman_aspect = widescreen): o jogo cria o dispositivo D3D com a largura da tela
 // (hor+: a altura fica 720, o campo de visao vertical o do jogo). A apresentacao (proporcao original / esticar) e do
 // Renut (backend/present.cpp, patch renut/0022).

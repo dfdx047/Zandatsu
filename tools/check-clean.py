@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """Confere que o APK e o repositório não têm código nem shaders do jogo em claro.
 
 Procura em cada ficheiro do APK (descomprimido), no próprio .apk e em todos os ficheiros do git (HEAD, com o

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Junta ao mgr_overrides.toml ([functions]) as funcoes chamadas por ponteiro que o
 # codegen nao encontrou ("UNREGISTERED indirect call: target=0x...").
 #

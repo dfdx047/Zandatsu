@@ -1,0 +1,62 @@
+Zandatsu
+Copyright (c) 2026 DFD (dfdx047)
+Repository: https://github.com/dfdx047/Zandatsu
+
+Zandatsu is licensed under the GNU General Public License v3.0 (GPL-3.0-only;
+see LICENSE).
+
+================================================================================
+Additional Terms under GPLv3 Section 7(b) (DFD (dfdx047) contributions only)
+================================================================================
+
+Pursuant to Section 7(b) of the GNU General Public License version 3, the
+following additional requirement applies ONLY to the code, assets, and
+contributions authored by DFD (dfdx047) in this repository:
+
+  Redistributions and modified versions must preserve reasonable legal notices
+  and author attributions for DFD (dfdx047) — including copyright/SPDX headers
+  in the source files authored by DFD (dfdx047) and the author/project
+  attribution displayed in the application's "About" ("Sobre") screen.
+
+This Section 7(b) requirement applies strictly to DFD (dfdx047)'s own original
+contributions and does NOT add restrictions to, nor alter the licenses of, any
+third-party or upstream components listed below.
+
+================================================================================
+Third-Party Components and Credits
+================================================================================
+
+See also CREDITS.md for the full credits table in Portuguese.
+
+Vendored in third_party/:
+
+  Component                      License                      Path / Source
+  mgr-nx-deko (tuancapoo) &      GPL-3.0                      third_party/mgr-nx-deko
+    reNut (masterspike52) &                                   https://github.com/tuancapoo/mgr-nx-deko
+    sa2-nx / masseffect-nx /
+    nfsmw-nx / NFSMW Recompiled
+  AMD FidelityFX FSR 1 & CAS     MIT                          third_party/fidelityfx
+                                                              https://github.com/GPUOpen-Effects/FidelityFX-FSR
+  ZeroFG                         Apache-2.0 OR GPL-2.0-or-later  third_party/zerofg
+                                                              (used under GPL-2.0-or-later / GPL-3.0-compatible terms)
+
+External / upstream projects used, patched, or referenced:
+
+  Component                      License                      Source
+  ReXGlue SDK v0.10.0            BSD-3-Clause                 https://github.com/rexglue/rexglue-sdk
+    (Tom Clay) & Xenia                                        https://xenia.jp
+  DBZ3 HD Collection /           MIT                          SDK Android overlay base
+    DBZ3-Android overlay
+  plume (renderbag)              MIT                          https://github.com/renderbag/plume
+  XenosRecomp (hedge-dev)        MIT                          https://github.com/hedge-dev/XenosRecomp
+  XenDroid & XenDroid Plus       See upstream repos           https://github.com/rfandango/XenDroid
+    (phforner0)                                               https://github.com/phforner0/Xendroid-Plus
+  ARMSX2                         GPL-3.0                      https://github.com/ARMSX2/ARMSX2
+  libadrenotools (bylaws)        BSD-2-Clause                 https://github.com/bylaws/libadrenotools
+  Mesa / Turnip Vulkan drivers   MIT                          K11MCH1, Mr. Purple, StevenMXZ, ARMSX2
+  SDL3                           Zlib                         https://libsdl.org
+  AndroidX / Jetpack Compose     Apache-2.0                   Android Open Source Project
+
+No copyrighted game files from Metal Gear Rising: Revengeance are included in
+this repository. Metal Gear Rising: Revengeance belongs to Konami and
+PlatinumGames.

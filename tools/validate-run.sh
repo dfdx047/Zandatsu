@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 # Validacao de uma variante de codegen/CPU no MGR (Renut), para comparar com a base. Tres fases
 # (PHASES=AB, PHASES=G... corre so essas; padrao ABG):
 #   A: titulo e menus -> slot 1 dos saves de teste (tools/test-saves.sh; SLOT) -> Continue (save carregado na primeira luta) -> 3 min de luta com X/Y e Blade Mode

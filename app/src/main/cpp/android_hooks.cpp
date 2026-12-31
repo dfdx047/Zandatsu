@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 DFD (dfdx047)
+// Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 // Zandatsu - ganchos especificos do port Android.
 //
 // Pausa e contador de frames: o SDK chama rex_vdswap_hook no inicio de cada VdSwap

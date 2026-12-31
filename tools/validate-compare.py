@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 DFD (dfdx047)
+# Additional terms under GPLv3 Section 7(b) apply to DFD (dfdx047) contributions; see NOTICE.
+
 """Compara uma validacao (tools/validate-run.sh) com a da base.
 
     python3 tools/validate-compare.py out/validate/<base> out/validate/<variante>
